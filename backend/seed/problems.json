@@ -1,0 +1,3209 @@
+{
+ "_comment": "Problem catalog. Edit freely; the app re-syncs on every start and keeps your review progress. neetcode_url may be null.",
+ "problems": [
+  {
+   "number": 1,
+   "title": "Two Sum",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 58.0,
+   "leetcode_url": "https://leetcode.com/problems/two-sum/",
+   "neetcode_url": "https://neetcode.io/solutions/two-sum"
+  },
+  {
+   "number": 2,
+   "title": "Add Two Numbers",
+   "difficulty": "Medium",
+   "topic": "Linked Lists",
+   "acceptance": 49.5,
+   "leetcode_url": "https://leetcode.com/problems/add-two-numbers/",
+   "neetcode_url": "https://neetcode.io/solutions/add-two-numbers"
+  },
+  {
+   "number": 3,
+   "title": "Longest Substring Without Repeating Characters",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 40.0,
+   "leetcode_url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+   "neetcode_url": "https://neetcode.io/solutions/longest-substring-without-repeating-characters"
+  },
+  {
+   "number": 4,
+   "title": "Median of Two Sorted Arrays",
+   "difficulty": "Hard",
+   "topic": "Binary Search",
+   "acceptance": 47.8,
+   "leetcode_url": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+   "neetcode_url": "https://neetcode.io/solutions/median-of-two-sorted-arrays"
+  },
+  {
+   "number": 5,
+   "title": "Longest Palindromic Substring",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 38.8,
+   "leetcode_url": "https://leetcode.com/problems/longest-palindromic-substring/",
+   "neetcode_url": "https://neetcode.io/solutions/longest-palindromic-substring"
+  },
+  {
+   "number": 6,
+   "title": "Zigzag Conversion",
+   "difficulty": "Medium",
+   "topic": "String Processing",
+   "acceptance": 55.3,
+   "leetcode_url": "https://leetcode.com/problems/zigzag-conversion/",
+   "neetcode_url": "https://neetcode.io/solutions/zigzag-conversion"
+  },
+  {
+   "number": 7,
+   "title": "Reverse Integer",
+   "difficulty": "Medium",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 32.7,
+   "leetcode_url": "https://leetcode.com/problems/reverse-integer/",
+   "neetcode_url": "https://neetcode.io/solutions/reverse-integer"
+  },
+  {
+   "number": 8,
+   "title": "String to Integer (atoi)",
+   "difficulty": "Medium",
+   "topic": "String Processing",
+   "acceptance": 21.9,
+   "leetcode_url": "https://leetcode.com/problems/string-to-integer-atoi/",
+   "neetcode_url": "https://neetcode.io/solutions/string-to-integer-atoi"
+  },
+  {
+   "number": 9,
+   "title": "Palindrome Number",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 61.0,
+   "leetcode_url": "https://leetcode.com/problems/palindrome-number/",
+   "neetcode_url": "https://neetcode.io/solutions/palindrome-number"
+  },
+  {
+   "number": 10,
+   "title": "Regular Expression Matching",
+   "difficulty": "Hard",
+   "topic": "Other / Specialized",
+   "acceptance": 32.0,
+   "leetcode_url": "https://leetcode.com/problems/regular-expression-matching/",
+   "neetcode_url": "https://neetcode.io/solutions/regular-expression-matching"
+  },
+  {
+   "number": 11,
+   "title": "Container With Most Water",
+   "difficulty": "Medium",
+   "topic": "Two Pointers",
+   "acceptance": 61.0,
+   "leetcode_url": "https://leetcode.com/problems/container-with-most-water/",
+   "neetcode_url": "https://neetcode.io/solutions/container-with-most-water"
+  },
+  {
+   "number": 12,
+   "title": "Integer to Roman",
+   "difficulty": "Medium",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 71.8,
+   "leetcode_url": "https://leetcode.com/problems/integer-to-roman/",
+   "neetcode_url": "https://neetcode.io/solutions/integer-to-roman"
+  },
+  {
+   "number": 13,
+   "title": "Roman to Integer",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 67.3,
+   "leetcode_url": "https://leetcode.com/problems/roman-to-integer/",
+   "neetcode_url": "https://neetcode.io/solutions/roman-to-integer"
+  },
+  {
+   "number": 14,
+   "title": "Longest Common Prefix",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 48.5,
+   "leetcode_url": "https://leetcode.com/problems/longest-common-prefix/",
+   "neetcode_url": "https://neetcode.io/solutions/longest-common-prefix"
+  },
+  {
+   "number": 15,
+   "title": "3Sum",
+   "difficulty": "Medium",
+   "topic": "Two Pointers",
+   "acceptance": 40.0,
+   "leetcode_url": "https://leetcode.com/problems/3sum/",
+   "neetcode_url": "https://neetcode.io/solutions/3sum"
+  },
+  {
+   "number": 16,
+   "title": "3Sum Closest",
+   "difficulty": "Medium",
+   "topic": "Two Pointers",
+   "acceptance": 47.6,
+   "leetcode_url": "https://leetcode.com/problems/3sum-closest/",
+   "neetcode_url": "https://neetcode.io/solutions/3sum-closest"
+  },
+  {
+   "number": 17,
+   "title": "Letter Combinations of a Phone Number",
+   "difficulty": "Medium",
+   "topic": "Backtracking",
+   "acceptance": 67.0,
+   "leetcode_url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+   "neetcode_url": "https://neetcode.io/solutions/letter-combinations-of-a-phone-number"
+  },
+  {
+   "number": 18,
+   "title": "4Sum",
+   "difficulty": "Medium",
+   "topic": "Two Pointers",
+   "acceptance": 41.9,
+   "leetcode_url": "https://leetcode.com/problems/4sum/",
+   "neetcode_url": "https://neetcode.io/solutions/4sum"
+  },
+  {
+   "number": 19,
+   "title": "Remove Nth Node From End of List",
+   "difficulty": "Medium",
+   "topic": "Linked Lists",
+   "acceptance": 52.9,
+   "leetcode_url": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+   "neetcode_url": "https://neetcode.io/solutions/remove-nth-node-from-end-of-list"
+  },
+  {
+   "number": 20,
+   "title": "Valid Parentheses",
+   "difficulty": "Easy",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 45.3,
+   "leetcode_url": "https://leetcode.com/problems/valid-parentheses/",
+   "neetcode_url": "https://neetcode.io/solutions/valid-parentheses"
+  },
+  {
+   "number": 21,
+   "title": "Merge Two Sorted Lists",
+   "difficulty": "Easy",
+   "topic": "Linked Lists",
+   "acceptance": 69.0,
+   "leetcode_url": "https://leetcode.com/problems/merge-two-sorted-lists/",
+   "neetcode_url": "https://neetcode.io/solutions/merge-two-sorted-lists"
+  },
+  {
+   "number": 22,
+   "title": "Generate Parentheses",
+   "difficulty": "Medium",
+   "topic": "Backtracking",
+   "acceptance": 79.7,
+   "leetcode_url": "https://leetcode.com/problems/generate-parentheses/",
+   "neetcode_url": "https://neetcode.io/solutions/generate-parentheses"
+  },
+  {
+   "number": 23,
+   "title": "Merge k Sorted Lists",
+   "difficulty": "Hard",
+   "topic": "Linked Lists",
+   "acceptance": 60.8,
+   "leetcode_url": "https://leetcode.com/problems/merge-k-sorted-lists/",
+   "neetcode_url": "https://neetcode.io/solutions/merge-k-sorted-lists"
+  },
+  {
+   "number": 24,
+   "title": "Swap Nodes in Pairs",
+   "difficulty": "Medium",
+   "topic": "Linked Lists",
+   "acceptance": 70.4,
+   "leetcode_url": "https://leetcode.com/problems/swap-nodes-in-pairs/",
+   "neetcode_url": "https://neetcode.io/solutions/swap-nodes-in-pairs"
+  },
+  {
+   "number": 25,
+   "title": "Reverse Nodes in k-Group",
+   "difficulty": "Hard",
+   "topic": "Linked Lists",
+   "acceptance": 67.5,
+   "leetcode_url": "https://leetcode.com/problems/reverse-nodes-in-k-group/",
+   "neetcode_url": "https://neetcode.io/solutions/reverse-nodes-in-k-group"
+  },
+  {
+   "number": 26,
+   "title": "Remove Duplicates from Sorted Array",
+   "difficulty": "Easy",
+   "topic": "Two Pointers",
+   "acceptance": 64.0,
+   "leetcode_url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/",
+   "neetcode_url": "https://neetcode.io/solutions/remove-duplicates-from-sorted-array"
+  },
+  {
+   "number": 27,
+   "title": "Remove Element",
+   "difficulty": "Easy",
+   "topic": "Two Pointers",
+   "acceptance": 62.7,
+   "leetcode_url": "https://leetcode.com/problems/remove-element/",
+   "neetcode_url": "https://neetcode.io/solutions/remove-element"
+  },
+  {
+   "number": 28,
+   "title": "Find the Index of the First Occurrence in a String",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 47.5,
+   "leetcode_url": "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/",
+   "neetcode_url": "https://neetcode.io/solutions/find-the-index-of-the-first-occurrence-in-a-string"
+  },
+  {
+   "number": 29,
+   "title": "Divide Two Integers",
+   "difficulty": "Medium",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 20.4,
+   "leetcode_url": "https://leetcode.com/problems/divide-two-integers/",
+   "neetcode_url": "https://neetcode.io/solutions/divide-two-integers"
+  },
+  {
+   "number": 31,
+   "title": "Next Permutation",
+   "difficulty": "Medium",
+   "topic": "Matrix & Simulation",
+   "acceptance": 46.4,
+   "leetcode_url": "https://leetcode.com/problems/next-permutation/",
+   "neetcode_url": "https://neetcode.io/solutions/next-permutation"
+  },
+  {
+   "number": 32,
+   "title": "Longest Valid Parentheses",
+   "difficulty": "Hard",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 41.3,
+   "leetcode_url": "https://leetcode.com/problems/longest-valid-parentheses/",
+   "neetcode_url": "https://neetcode.io/solutions/longest-valid-parentheses"
+  },
+  {
+   "number": 33,
+   "title": "Search in Rotated Sorted Array",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 45.8,
+   "leetcode_url": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+   "neetcode_url": "https://neetcode.io/solutions/search-in-rotated-sorted-array"
+  },
+  {
+   "number": 34,
+   "title": "Find First and Last Position of Element in Sorted Array",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 49.8,
+   "leetcode_url": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
+   "neetcode_url": "https://neetcode.io/solutions/find-first-and-last-position-of-element-in-sorted-array"
+  },
+  {
+   "number": 35,
+   "title": "Search Insert Position",
+   "difficulty": "Easy",
+   "topic": "Binary Search",
+   "acceptance": 52.5,
+   "leetcode_url": "https://leetcode.com/problems/search-insert-position/",
+   "neetcode_url": "https://neetcode.io/solutions/search-insert-position"
+  },
+  {
+   "number": 36,
+   "title": "Valid Sudoku",
+   "difficulty": "Medium",
+   "topic": "Arrays & Hashing",
+   "acceptance": 65.2,
+   "leetcode_url": "https://leetcode.com/problems/valid-sudoku/",
+   "neetcode_url": "https://neetcode.io/solutions/valid-sudoku"
+  },
+  {
+   "number": 38,
+   "title": "Count and Say",
+   "difficulty": "Medium",
+   "topic": "Matrix & Simulation",
+   "acceptance": 64.0,
+   "leetcode_url": "https://leetcode.com/problems/count-and-say/",
+   "neetcode_url": "https://neetcode.io/solutions/count-and-say"
+  },
+  {
+   "number": 39,
+   "title": "Combination Sum",
+   "difficulty": "Medium",
+   "topic": "Backtracking",
+   "acceptance": 77.3,
+   "leetcode_url": "https://leetcode.com/problems/combination-sum/",
+   "neetcode_url": "https://neetcode.io/solutions/combination-sum"
+  },
+  {
+   "number": 42,
+   "title": "Trapping Rain Water",
+   "difficulty": "Hard",
+   "topic": "Two Pointers",
+   "acceptance": 68.4,
+   "leetcode_url": "https://leetcode.com/problems/trapping-rain-water/",
+   "neetcode_url": "https://neetcode.io/solutions/trapping-rain-water"
+  },
+  {
+   "number": 45,
+   "title": "Jump Game II",
+   "difficulty": "Medium",
+   "topic": "Greedy",
+   "acceptance": 43.6,
+   "leetcode_url": "https://leetcode.com/problems/jump-game-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/jump-game-ii"
+  },
+  {
+   "number": 46,
+   "title": "Permutations",
+   "difficulty": "Medium",
+   "topic": "Backtracking",
+   "acceptance": 82.4,
+   "leetcode_url": "https://leetcode.com/problems/permutations/",
+   "neetcode_url": "https://neetcode.io/solutions/permutations"
+  },
+  {
+   "number": 48,
+   "title": "Rotate Image",
+   "difficulty": "Medium",
+   "topic": "Matrix & Simulation",
+   "acceptance": 80.8,
+   "leetcode_url": "https://leetcode.com/problems/rotate-image/",
+   "neetcode_url": "https://neetcode.io/solutions/rotate-image"
+  },
+  {
+   "number": 49,
+   "title": "Group Anagrams",
+   "difficulty": "Medium",
+   "topic": "Arrays & Hashing",
+   "acceptance": 73.4,
+   "leetcode_url": "https://leetcode.com/problems/group-anagrams/",
+   "neetcode_url": "https://neetcode.io/solutions/group-anagrams"
+  },
+  {
+   "number": 50,
+   "title": "Pow(x, n)",
+   "difficulty": "Medium",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 39.3,
+   "leetcode_url": "https://leetcode.com/problems/powx-n/",
+   "neetcode_url": "https://neetcode.io/solutions/powx-n"
+  },
+  {
+   "number": 51,
+   "title": "N-Queens",
+   "difficulty": "Hard",
+   "topic": "Backtracking",
+   "acceptance": 76.7,
+   "leetcode_url": "https://leetcode.com/problems/n-queens/",
+   "neetcode_url": "https://neetcode.io/solutions/n-queens"
+  },
+  {
+   "number": 53,
+   "title": "Maximum Subarray",
+   "difficulty": "Medium",
+   "topic": "Greedy",
+   "acceptance": 54.0,
+   "leetcode_url": "https://leetcode.com/problems/maximum-subarray/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-subarray"
+  },
+  {
+   "number": 54,
+   "title": "Spiral Matrix",
+   "difficulty": "Medium",
+   "topic": "Matrix & Simulation",
+   "acceptance": 58.1,
+   "leetcode_url": "https://leetcode.com/problems/spiral-matrix/",
+   "neetcode_url": "https://neetcode.io/solutions/spiral-matrix"
+  },
+  {
+   "number": 55,
+   "title": "Jump Game",
+   "difficulty": "Medium",
+   "topic": "Greedy",
+   "acceptance": 41.7,
+   "leetcode_url": "https://leetcode.com/problems/jump-game/",
+   "neetcode_url": "https://neetcode.io/solutions/jump-game"
+  },
+  {
+   "number": 56,
+   "title": "Merge Intervals",
+   "difficulty": "Medium",
+   "topic": "Intervals & Sorting",
+   "acceptance": 53.0,
+   "leetcode_url": "https://leetcode.com/problems/merge-intervals/",
+   "neetcode_url": "https://neetcode.io/solutions/merge-intervals"
+  },
+  {
+   "number": 58,
+   "title": "Length of Last Word",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 59.9,
+   "leetcode_url": "https://leetcode.com/problems/length-of-last-word/",
+   "neetcode_url": "https://neetcode.io/solutions/length-of-last-word"
+  },
+  {
+   "number": 60,
+   "title": "Permutation Sequence",
+   "difficulty": "Hard",
+   "topic": "Backtracking",
+   "acceptance": 54.6,
+   "leetcode_url": "https://leetcode.com/problems/permutation-sequence/",
+   "neetcode_url": "https://neetcode.io/solutions/permutation-sequence"
+  },
+  {
+   "number": 61,
+   "title": "Rotate List",
+   "difficulty": "Medium",
+   "topic": "Linked Lists",
+   "acceptance": 43.4,
+   "leetcode_url": "https://leetcode.com/problems/rotate-list/",
+   "neetcode_url": "https://neetcode.io/solutions/rotate-list"
+  },
+  {
+   "number": 62,
+   "title": "Unique Paths",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 67.4,
+   "leetcode_url": "https://leetcode.com/problems/unique-paths/",
+   "neetcode_url": "https://neetcode.io/solutions/unique-paths"
+  },
+  {
+   "number": 63,
+   "title": "Unique Paths II",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 45.2,
+   "leetcode_url": "https://leetcode.com/problems/unique-paths-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/unique-paths-ii"
+  },
+  {
+   "number": 65,
+   "title": "Valid Number",
+   "difficulty": "Hard",
+   "topic": "String Processing",
+   "acceptance": 23.8,
+   "leetcode_url": "https://leetcode.com/problems/valid-number/",
+   "neetcode_url": "https://neetcode.io/solutions/valid-number"
+  },
+  {
+   "number": 66,
+   "title": "Plus One",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 50.8,
+   "leetcode_url": "https://leetcode.com/problems/plus-one/",
+   "neetcode_url": "https://neetcode.io/solutions/plus-one"
+  },
+  {
+   "number": 67,
+   "title": "Add Binary",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 58.8,
+   "leetcode_url": "https://leetcode.com/problems/add-binary/",
+   "neetcode_url": "https://neetcode.io/solutions/add-binary"
+  },
+  {
+   "number": 68,
+   "title": "Text Justification",
+   "difficulty": "Hard",
+   "topic": "String Processing",
+   "acceptance": 52.4,
+   "leetcode_url": "https://leetcode.com/problems/text-justification/",
+   "neetcode_url": "https://neetcode.io/solutions/text-justification"
+  },
+  {
+   "number": 69,
+   "title": "Sqrt(x)",
+   "difficulty": "Easy",
+   "topic": "Binary Search",
+   "acceptance": 42.4,
+   "leetcode_url": "https://leetcode.com/problems/sqrtx/",
+   "neetcode_url": "https://neetcode.io/solutions/sqrtx"
+  },
+  {
+   "number": 70,
+   "title": "Climbing Stairs",
+   "difficulty": "Easy",
+   "topic": "Dynamic Programming",
+   "acceptance": 54.4,
+   "leetcode_url": "https://leetcode.com/problems/climbing-stairs/",
+   "neetcode_url": "https://neetcode.io/solutions/climbing-stairs"
+  },
+  {
+   "number": 72,
+   "title": "Edit Distance",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 61.4,
+   "leetcode_url": "https://leetcode.com/problems/edit-distance/",
+   "neetcode_url": "https://neetcode.io/solutions/edit-distance"
+  },
+  {
+   "number": 73,
+   "title": "Set Matrix Zeroes",
+   "difficulty": "Medium",
+   "topic": "Matrix & Simulation",
+   "acceptance": 63.8,
+   "leetcode_url": "https://leetcode.com/problems/set-matrix-zeroes/",
+   "neetcode_url": "https://neetcode.io/solutions/set-matrix-zeroes"
+  },
+  {
+   "number": 74,
+   "title": "Search a 2D Matrix",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 54.3,
+   "leetcode_url": "https://leetcode.com/problems/search-a-2d-matrix/",
+   "neetcode_url": "https://neetcode.io/solutions/search-a-2d-matrix"
+  },
+  {
+   "number": 75,
+   "title": "Sort Colors",
+   "difficulty": "Medium",
+   "topic": "Other / Specialized",
+   "acceptance": 70.3,
+   "leetcode_url": "https://leetcode.com/problems/sort-colors/",
+   "neetcode_url": "https://neetcode.io/solutions/sort-colors"
+  },
+  {
+   "number": 76,
+   "title": "Minimum Window Substring",
+   "difficulty": "Hard",
+   "topic": "Sliding Window",
+   "acceptance": 48.7,
+   "leetcode_url": "https://leetcode.com/problems/minimum-window-substring/",
+   "neetcode_url": "https://neetcode.io/solutions/minimum-window-substring"
+  },
+  {
+   "number": 77,
+   "title": "Combinations",
+   "difficulty": "Medium",
+   "topic": "Backtracking",
+   "acceptance": 75.3,
+   "leetcode_url": "https://leetcode.com/problems/combinations/",
+   "neetcode_url": "https://neetcode.io/solutions/combinations"
+  },
+  {
+   "number": 78,
+   "title": "Subsets",
+   "difficulty": "Medium",
+   "topic": "Backtracking",
+   "acceptance": 82.9,
+   "leetcode_url": "https://leetcode.com/problems/subsets/",
+   "neetcode_url": "https://neetcode.io/solutions/subsets"
+  },
+  {
+   "number": 79,
+   "title": "Word Search",
+   "difficulty": "Medium",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 48.3,
+   "leetcode_url": "https://leetcode.com/problems/word-search/",
+   "neetcode_url": "https://neetcode.io/solutions/word-search"
+  },
+  {
+   "number": 80,
+   "title": "Remove Duplicates from Sorted Array II",
+   "difficulty": "Medium",
+   "topic": "Two Pointers",
+   "acceptance": 65.4,
+   "leetcode_url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/remove-duplicates-from-sorted-array-ii"
+  },
+  {
+   "number": 82,
+   "title": "Remove Duplicates from Sorted List II",
+   "difficulty": "Medium",
+   "topic": "Linked Lists",
+   "acceptance": 52.7,
+   "leetcode_url": "https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/remove-duplicates-from-sorted-list-ii"
+  },
+  {
+   "number": 84,
+   "title": "Largest Rectangle in Histogram",
+   "difficulty": "Hard",
+   "topic": "Monotonic Stack / Deque",
+   "acceptance": 51.0,
+   "leetcode_url": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+   "neetcode_url": "https://neetcode.io/solutions/largest-rectangle-in-histogram"
+  },
+  {
+   "number": 87,
+   "title": "Scramble String",
+   "difficulty": "Hard",
+   "topic": "Dynamic Programming",
+   "acceptance": 45.9,
+   "leetcode_url": "https://leetcode.com/problems/scramble-string/",
+   "neetcode_url": "https://neetcode.io/solutions/scramble-string"
+  },
+  {
+   "number": 88,
+   "title": "Merge Sorted Array",
+   "difficulty": "Easy",
+   "topic": "Two Pointers",
+   "acceptance": 55.9,
+   "leetcode_url": "https://leetcode.com/problems/merge-sorted-array/",
+   "neetcode_url": "https://neetcode.io/solutions/merge-sorted-array"
+  },
+  {
+   "number": 90,
+   "title": "Subsets II",
+   "difficulty": "Medium",
+   "topic": "Backtracking",
+   "acceptance": 62.1,
+   "leetcode_url": "https://leetcode.com/problems/subsets-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/subsets-ii"
+  },
+  {
+   "number": 91,
+   "title": "Decode Ways",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 38.8,
+   "leetcode_url": "https://leetcode.com/problems/decode-ways/",
+   "neetcode_url": "https://neetcode.io/solutions/decode-ways"
+  },
+  {
+   "number": 92,
+   "title": "Reverse Linked List II",
+   "difficulty": "Medium",
+   "topic": "Linked Lists",
+   "acceptance": 52.6,
+   "leetcode_url": "https://leetcode.com/problems/reverse-linked-list-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/reverse-linked-list-ii"
+  },
+  {
+   "number": 94,
+   "title": "Binary Tree Inorder Traversal",
+   "difficulty": "Easy",
+   "topic": "Trees & BST",
+   "acceptance": 80.7,
+   "leetcode_url": "https://leetcode.com/problems/binary-tree-inorder-traversal/",
+   "neetcode_url": "https://neetcode.io/solutions/binary-tree-inorder-traversal"
+  },
+  {
+   "number": 95,
+   "title": "Unique Binary Search Trees II",
+   "difficulty": "Medium",
+   "topic": "Backtracking",
+   "acceptance": 63.5,
+   "leetcode_url": "https://leetcode.com/problems/unique-binary-search-trees-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/unique-binary-search-trees-ii"
+  },
+  {
+   "number": 96,
+   "title": "Unique Binary Search Trees",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 64.3,
+   "leetcode_url": "https://leetcode.com/problems/unique-binary-search-trees/",
+   "neetcode_url": "https://neetcode.io/solutions/unique-binary-search-trees"
+  },
+  {
+   "number": 98,
+   "title": "Validate Binary Search Tree",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 36.5,
+   "leetcode_url": "https://leetcode.com/problems/validate-binary-search-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/validate-binary-search-tree"
+  },
+  {
+   "number": 100,
+   "title": "Same Tree",
+   "difficulty": "Easy",
+   "topic": "Trees & BST",
+   "acceptance": 68.1,
+   "leetcode_url": "https://leetcode.com/problems/same-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/same-tree"
+  },
+  {
+   "number": 101,
+   "title": "Symmetric Tree",
+   "difficulty": "Easy",
+   "topic": "Trees & BST",
+   "acceptance": 62.2,
+   "leetcode_url": "https://leetcode.com/problems/symmetric-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/symmetric-tree"
+  },
+  {
+   "number": 102,
+   "title": "Binary Tree Level Order Traversal",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 73.6,
+   "leetcode_url": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+   "neetcode_url": "https://neetcode.io/solutions/binary-tree-level-order-traversal"
+  },
+  {
+   "number": 103,
+   "title": "Binary Tree Zigzag Level Order Traversal",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 64.6,
+   "leetcode_url": "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/",
+   "neetcode_url": "https://neetcode.io/solutions/binary-tree-zigzag-level-order-traversal"
+  },
+  {
+   "number": 104,
+   "title": "Maximum Depth of Binary Tree",
+   "difficulty": "Easy",
+   "topic": "Trees & BST",
+   "acceptance": 78.7,
+   "leetcode_url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-depth-of-binary-tree"
+  },
+  {
+   "number": 108,
+   "title": "Convert Sorted Array to Binary Search Tree",
+   "difficulty": "Easy",
+   "topic": "Trees & BST",
+   "acceptance": 76.2,
+   "leetcode_url": "https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/convert-sorted-array-to-binary-search-tree"
+  },
+  {
+   "number": 110,
+   "title": "Balanced Binary Tree",
+   "difficulty": "Easy",
+   "topic": "Trees & BST",
+   "acceptance": 59.4,
+   "leetcode_url": "https://leetcode.com/problems/balanced-binary-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/balanced-binary-tree"
+  },
+  {
+   "number": 113,
+   "title": "Path Sum II",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 63.1,
+   "leetcode_url": "https://leetcode.com/problems/path-sum-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/path-sum-ii"
+  },
+  {
+   "number": 114,
+   "title": "Flatten Binary Tree to Linked List",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 71.7,
+   "leetcode_url": "https://leetcode.com/problems/flatten-binary-tree-to-linked-list/",
+   "neetcode_url": "https://neetcode.io/solutions/flatten-binary-tree-to-linked-list"
+  },
+  {
+   "number": 115,
+   "title": "Distinct Subsequences",
+   "difficulty": "Hard",
+   "topic": "Dynamic Programming",
+   "acceptance": 54.4,
+   "leetcode_url": "https://leetcode.com/problems/distinct-subsequences/",
+   "neetcode_url": "https://neetcode.io/solutions/distinct-subsequences"
+  },
+  {
+   "number": 118,
+   "title": "Pascal's Triangle",
+   "difficulty": "Easy",
+   "topic": "Matrix & Simulation",
+   "acceptance": 79.5,
+   "leetcode_url": "https://leetcode.com/problems/pascals-triangle/",
+   "neetcode_url": "https://neetcode.io/solutions/pascals-triangle"
+  },
+  {
+   "number": 120,
+   "title": "Triangle",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 60.0,
+   "leetcode_url": "https://leetcode.com/problems/triangle/",
+   "neetcode_url": "https://neetcode.io/solutions/triangle"
+  },
+  {
+   "number": 121,
+   "title": "Best Time to Buy and Sell Stock",
+   "difficulty": "Easy",
+   "topic": "Greedy",
+   "acceptance": 57.5,
+   "leetcode_url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+   "neetcode_url": "https://neetcode.io/solutions/best-time-to-buy-and-sell-stock"
+  },
+  {
+   "number": 122,
+   "title": "Best Time to Buy and Sell Stock II",
+   "difficulty": "Medium",
+   "topic": "Greedy",
+   "acceptance": 71.8,
+   "leetcode_url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/best-time-to-buy-and-sell-stock-ii"
+  },
+  {
+   "number": 124,
+   "title": "Binary Tree Maximum Path Sum",
+   "difficulty": "Hard",
+   "topic": "Trees & BST",
+   "acceptance": 42.9,
+   "leetcode_url": "https://leetcode.com/problems/binary-tree-maximum-path-sum/",
+   "neetcode_url": "https://neetcode.io/solutions/binary-tree-maximum-path-sum"
+  },
+  {
+   "number": 125,
+   "title": "Valid Palindrome",
+   "difficulty": "Easy",
+   "topic": "Two Pointers",
+   "acceptance": 54.5,
+   "leetcode_url": "https://leetcode.com/problems/valid-palindrome/",
+   "neetcode_url": "https://neetcode.io/solutions/valid-palindrome"
+  },
+  {
+   "number": 127,
+   "title": "Word Ladder",
+   "difficulty": "Hard",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 46.8,
+   "leetcode_url": "https://leetcode.com/problems/word-ladder/",
+   "neetcode_url": "https://neetcode.io/solutions/word-ladder"
+  },
+  {
+   "number": 128,
+   "title": "Longest Consecutive Sequence",
+   "difficulty": "Medium",
+   "topic": "Arrays & Hashing",
+   "acceptance": 47.3,
+   "leetcode_url": "https://leetcode.com/problems/longest-consecutive-sequence/",
+   "neetcode_url": "https://neetcode.io/solutions/longest-consecutive-sequence"
+  },
+  {
+   "number": 129,
+   "title": "Sum Root to Leaf Numbers",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 70.5,
+   "leetcode_url": "https://leetcode.com/problems/sum-root-to-leaf-numbers/",
+   "neetcode_url": "https://neetcode.io/solutions/sum-root-to-leaf-numbers"
+  },
+  {
+   "number": 130,
+   "title": "Surrounded Regions",
+   "difficulty": "Medium",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 46.5,
+   "leetcode_url": "https://leetcode.com/problems/surrounded-regions/",
+   "neetcode_url": "https://neetcode.io/solutions/surrounded-regions"
+  },
+  {
+   "number": 131,
+   "title": "Palindrome Partitioning",
+   "difficulty": "Medium",
+   "topic": "Backtracking",
+   "acceptance": 74.8,
+   "leetcode_url": "https://leetcode.com/problems/palindrome-partitioning/",
+   "neetcode_url": "https://neetcode.io/solutions/palindrome-partitioning"
+  },
+  {
+   "number": 133,
+   "title": "Clone Graph",
+   "difficulty": "Medium",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 66.4,
+   "leetcode_url": "https://leetcode.com/problems/clone-graph/",
+   "neetcode_url": "https://neetcode.io/solutions/clone-graph"
+  },
+  {
+   "number": 135,
+   "title": "Candy",
+   "difficulty": "Hard",
+   "topic": "Greedy",
+   "acceptance": 49.4,
+   "leetcode_url": "https://leetcode.com/problems/candy/",
+   "neetcode_url": "https://neetcode.io/solutions/candy"
+  },
+  {
+   "number": 136,
+   "title": "Single Number",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 78.4,
+   "leetcode_url": "https://leetcode.com/problems/single-number/",
+   "neetcode_url": "https://neetcode.io/solutions/single-number"
+  },
+  {
+   "number": 139,
+   "title": "Word Break",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 50.0,
+   "leetcode_url": "https://leetcode.com/problems/word-break/",
+   "neetcode_url": "https://neetcode.io/solutions/word-break"
+  },
+  {
+   "number": 141,
+   "title": "Linked List Cycle",
+   "difficulty": "Easy",
+   "topic": "Linked Lists",
+   "acceptance": 55.2,
+   "leetcode_url": "https://leetcode.com/problems/linked-list-cycle/",
+   "neetcode_url": "https://neetcode.io/solutions/linked-list-cycle"
+  },
+  {
+   "number": 142,
+   "title": "Linked List Cycle II",
+   "difficulty": "Medium",
+   "topic": "Linked Lists",
+   "acceptance": 59.4,
+   "leetcode_url": "https://leetcode.com/problems/linked-list-cycle-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/linked-list-cycle-ii"
+  },
+  {
+   "number": 143,
+   "title": "Reorder List",
+   "difficulty": "Medium",
+   "topic": "Linked Lists",
+   "acceptance": 66.5,
+   "leetcode_url": "https://leetcode.com/problems/reorder-list/",
+   "neetcode_url": "https://neetcode.io/solutions/reorder-list"
+  },
+  {
+   "number": 144,
+   "title": "Binary Tree Preorder Traversal",
+   "difficulty": "Easy",
+   "topic": "Trees & BST",
+   "acceptance": 76.8,
+   "leetcode_url": "https://leetcode.com/problems/binary-tree-preorder-traversal/",
+   "neetcode_url": "https://neetcode.io/solutions/binary-tree-preorder-traversal"
+  },
+  {
+   "number": 146,
+   "title": "LRU Cache",
+   "difficulty": "Medium",
+   "topic": "Data Structure Design",
+   "acceptance": 48.2,
+   "leetcode_url": "https://leetcode.com/problems/lru-cache/",
+   "neetcode_url": "https://neetcode.io/solutions/lru-cache"
+  },
+  {
+   "number": 148,
+   "title": "Sort List",
+   "difficulty": "Medium",
+   "topic": "Linked Lists",
+   "acceptance": 65.6,
+   "leetcode_url": "https://leetcode.com/problems/sort-list/",
+   "neetcode_url": "https://neetcode.io/solutions/sort-list"
+  },
+  {
+   "number": 150,
+   "title": "Evaluate Reverse Polish Notation",
+   "difficulty": "Medium",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 58.9,
+   "leetcode_url": "https://leetcode.com/problems/evaluate-reverse-polish-notation/",
+   "neetcode_url": "https://neetcode.io/solutions/evaluate-reverse-polish-notation"
+  },
+  {
+   "number": 151,
+   "title": "Reverse Words in a String",
+   "difficulty": "Medium",
+   "topic": "String Processing",
+   "acceptance": 58.1,
+   "leetcode_url": "https://leetcode.com/problems/reverse-words-in-a-string/",
+   "neetcode_url": "https://neetcode.io/solutions/reverse-words-in-a-string"
+  },
+  {
+   "number": 152,
+   "title": "Maximum Product Subarray",
+   "difficulty": "Medium",
+   "topic": "Other / Specialized",
+   "acceptance": 37.2,
+   "leetcode_url": "https://leetcode.com/problems/maximum-product-subarray/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-product-subarray"
+  },
+  {
+   "number": 153,
+   "title": "Find Minimum in Rotated Sorted Array",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 55.4,
+   "leetcode_url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+   "neetcode_url": "https://neetcode.io/solutions/find-minimum-in-rotated-sorted-array"
+  },
+  {
+   "number": 155,
+   "title": "Min Stack",
+   "difficulty": "Medium",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 58.8,
+   "leetcode_url": "https://leetcode.com/problems/min-stack/",
+   "neetcode_url": "https://neetcode.io/solutions/min-stack"
+  },
+  {
+   "number": 162,
+   "title": "Find Peak Element",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 47.3,
+   "leetcode_url": "https://leetcode.com/problems/find-peak-element/",
+   "neetcode_url": "https://neetcode.io/solutions/find-peak-element"
+  },
+  {
+   "number": 164,
+   "title": "Maximum Gap",
+   "difficulty": "Medium",
+   "topic": "Intervals & Sorting",
+   "acceptance": 53.3,
+   "leetcode_url": "https://leetcode.com/problems/maximum-gap/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-gap"
+  },
+  {
+   "number": 167,
+   "title": "Two Sum II - Input Array Is Sorted",
+   "difficulty": "Medium",
+   "topic": "Two Pointers",
+   "acceptance": 66.0,
+   "leetcode_url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+   "neetcode_url": "https://neetcode.io/solutions/two-sum-ii-input-array-is-sorted"
+  },
+  {
+   "number": 169,
+   "title": "Majority Element",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 66.5,
+   "leetcode_url": "https://leetcode.com/problems/majority-element/",
+   "neetcode_url": "https://neetcode.io/solutions/majority-element"
+  },
+  {
+   "number": 175,
+   "title": "Combine Two Tables",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 80.1,
+   "leetcode_url": "https://leetcode.com/problems/combine-two-tables/",
+   "neetcode_url": "https://neetcode.io/solutions/combine-two-tables"
+  },
+  {
+   "number": 176,
+   "title": "Second Highest Salary",
+   "difficulty": "Medium",
+   "topic": "SQL",
+   "acceptance": 48.7,
+   "leetcode_url": "https://leetcode.com/problems/second-highest-salary/",
+   "neetcode_url": "https://neetcode.io/solutions/second-highest-salary"
+  },
+  {
+   "number": 179,
+   "title": "Largest Number",
+   "difficulty": "Medium",
+   "topic": "Intervals & Sorting",
+   "acceptance": 44.0,
+   "leetcode_url": "https://leetcode.com/problems/largest-number/",
+   "neetcode_url": "https://neetcode.io/solutions/largest-number"
+  },
+  {
+   "number": 180,
+   "title": "Consecutive Numbers",
+   "difficulty": "Medium",
+   "topic": "SQL",
+   "acceptance": 49.7,
+   "leetcode_url": "https://leetcode.com/problems/consecutive-numbers/",
+   "neetcode_url": "https://neetcode.io/solutions/consecutive-numbers"
+  },
+  {
+   "number": 181,
+   "title": "Employees Earning More Than Their Managers",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 74.0,
+   "leetcode_url": "https://leetcode.com/problems/employees-earning-more-than-their-managers/",
+   "neetcode_url": "https://neetcode.io/solutions/employees-earning-more-than-their-managers"
+  },
+  {
+   "number": 183,
+   "title": "Customers Who Never Order",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 72.6,
+   "leetcode_url": "https://leetcode.com/problems/customers-who-never-order/",
+   "neetcode_url": "https://neetcode.io/solutions/customers-who-never-order"
+  },
+  {
+   "number": 184,
+   "title": "Department Highest Salary",
+   "difficulty": "Medium",
+   "topic": "SQL",
+   "acceptance": 59.8,
+   "leetcode_url": "https://leetcode.com/problems/department-highest-salary/",
+   "neetcode_url": "https://neetcode.io/solutions/department-highest-salary"
+  },
+  {
+   "number": 185,
+   "title": "Department Top Three Salaries",
+   "difficulty": "Hard",
+   "topic": "SQL",
+   "acceptance": 62.1,
+   "leetcode_url": "https://leetcode.com/problems/department-top-three-salaries/",
+   "neetcode_url": "https://neetcode.io/solutions/department-top-three-salaries"
+  },
+  {
+   "number": 187,
+   "title": "Repeated DNA Sequences",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 54.2,
+   "leetcode_url": "https://leetcode.com/problems/repeated-dna-sequences/",
+   "neetcode_url": "https://neetcode.io/solutions/repeated-dna-sequences"
+  },
+  {
+   "number": 189,
+   "title": "Rotate Array",
+   "difficulty": "Medium",
+   "topic": "Two Pointers",
+   "acceptance": 45.7,
+   "leetcode_url": "https://leetcode.com/problems/rotate-array/",
+   "neetcode_url": "https://neetcode.io/solutions/rotate-array"
+  },
+  {
+   "number": 197,
+   "title": "Rising Temperature",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 52.4,
+   "leetcode_url": "https://leetcode.com/problems/rising-temperature/",
+   "neetcode_url": "https://neetcode.io/solutions/rising-temperature"
+  },
+  {
+   "number": 198,
+   "title": "House Robber",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 53.7,
+   "leetcode_url": "https://leetcode.com/problems/house-robber/",
+   "neetcode_url": "https://neetcode.io/solutions/house-robber"
+  },
+  {
+   "number": 199,
+   "title": "Binary Tree Right Side View",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 71.4,
+   "leetcode_url": "https://leetcode.com/problems/binary-tree-right-side-view/",
+   "neetcode_url": "https://neetcode.io/solutions/binary-tree-right-side-view"
+  },
+  {
+   "number": 200,
+   "title": "Number of Islands",
+   "difficulty": "Medium",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 65.3,
+   "leetcode_url": "https://leetcode.com/problems/number-of-islands/",
+   "neetcode_url": "https://neetcode.io/solutions/number-of-islands"
+  },
+  {
+   "number": 202,
+   "title": "Happy Number",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 60.4,
+   "leetcode_url": "https://leetcode.com/problems/happy-number/",
+   "neetcode_url": "https://neetcode.io/solutions/happy-number"
+  },
+  {
+   "number": 203,
+   "title": "Remove Linked List Elements",
+   "difficulty": "Easy",
+   "topic": "Linked Lists",
+   "acceptance": 55.7,
+   "leetcode_url": "https://leetcode.com/problems/remove-linked-list-elements/",
+   "neetcode_url": "https://neetcode.io/solutions/remove-linked-list-elements"
+  },
+  {
+   "number": 204,
+   "title": "Count Primes",
+   "difficulty": "Medium",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 35.8,
+   "leetcode_url": "https://leetcode.com/problems/count-primes/",
+   "neetcode_url": "https://neetcode.io/solutions/count-primes"
+  },
+  {
+   "number": 205,
+   "title": "Isomorphic Strings",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 49.2,
+   "leetcode_url": "https://leetcode.com/problems/isomorphic-strings/",
+   "neetcode_url": "https://neetcode.io/solutions/isomorphic-strings"
+  },
+  {
+   "number": 206,
+   "title": "Reverse Linked List",
+   "difficulty": "Easy",
+   "topic": "Linked Lists",
+   "acceptance": 81.1,
+   "leetcode_url": "https://leetcode.com/problems/reverse-linked-list/",
+   "neetcode_url": "https://neetcode.io/solutions/reverse-linked-list"
+  },
+  {
+   "number": 207,
+   "title": "Course Schedule",
+   "difficulty": "Medium",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 52.4,
+   "leetcode_url": "https://leetcode.com/problems/course-schedule/",
+   "neetcode_url": "https://neetcode.io/solutions/course-schedule"
+  },
+  {
+   "number": 208,
+   "title": "Implement Trie (Prefix Tree)",
+   "difficulty": "Medium",
+   "topic": "Data Structure Design",
+   "acceptance": 70.2,
+   "leetcode_url": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/implement-trie-prefix-tree"
+  },
+  {
+   "number": 209,
+   "title": "Minimum Size Subarray Sum",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 53.1,
+   "leetcode_url": "https://leetcode.com/problems/minimum-size-subarray-sum/",
+   "neetcode_url": "https://neetcode.io/solutions/minimum-size-subarray-sum"
+  },
+  {
+   "number": 213,
+   "title": "House Robber II",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 45.7,
+   "leetcode_url": "https://leetcode.com/problems/house-robber-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/house-robber-ii"
+  },
+  {
+   "number": 214,
+   "title": "Shortest Palindrome",
+   "difficulty": "Hard",
+   "topic": "String Processing",
+   "acceptance": 43.3,
+   "leetcode_url": "https://leetcode.com/problems/shortest-palindrome/",
+   "neetcode_url": "https://neetcode.io/solutions/shortest-palindrome"
+  },
+  {
+   "number": 215,
+   "title": "Kth Largest Element in an Array",
+   "difficulty": "Medium",
+   "topic": "Heaps & Priority Queues",
+   "acceptance": 69.4,
+   "leetcode_url": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+   "neetcode_url": "https://neetcode.io/solutions/kth-largest-element-in-an-array"
+  },
+  {
+   "number": 217,
+   "title": "Contains Duplicate",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 64.8,
+   "leetcode_url": "https://leetcode.com/problems/contains-duplicate/",
+   "neetcode_url": "https://neetcode.io/solutions/contains-duplicate"
+  },
+  {
+   "number": 219,
+   "title": "Contains Duplicate II",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 52.0,
+   "leetcode_url": "https://leetcode.com/problems/contains-duplicate-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/contains-duplicate-ii"
+  },
+  {
+   "number": 222,
+   "title": "Count Complete Tree Nodes",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 72.2,
+   "leetcode_url": "https://leetcode.com/problems/count-complete-tree-nodes/",
+   "neetcode_url": "https://neetcode.io/solutions/count-complete-tree-nodes"
+  },
+  {
+   "number": 224,
+   "title": "Basic Calculator",
+   "difficulty": "Hard",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 47.3,
+   "leetcode_url": "https://leetcode.com/problems/basic-calculator/",
+   "neetcode_url": "https://neetcode.io/solutions/basic-calculator"
+  },
+  {
+   "number": 226,
+   "title": "Invert Binary Tree",
+   "difficulty": "Easy",
+   "topic": "Trees & BST",
+   "acceptance": 80.5,
+   "leetcode_url": "https://leetcode.com/problems/invert-binary-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/invert-binary-tree"
+  },
+  {
+   "number": 229,
+   "title": "Majority Element II",
+   "difficulty": "Medium",
+   "topic": "Arrays & Hashing",
+   "acceptance": 56.9,
+   "leetcode_url": "https://leetcode.com/problems/majority-element-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/majority-element-ii"
+  },
+  {
+   "number": 231,
+   "title": "Power of Two",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 50.6,
+   "leetcode_url": "https://leetcode.com/problems/power-of-two/",
+   "neetcode_url": "https://neetcode.io/solutions/power-of-two"
+  },
+  {
+   "number": 234,
+   "title": "Palindrome Linked List",
+   "difficulty": "Easy",
+   "topic": "Two Pointers",
+   "acceptance": 58.9,
+   "leetcode_url": "https://leetcode.com/problems/palindrome-linked-list/",
+   "neetcode_url": "https://neetcode.io/solutions/palindrome-linked-list"
+  },
+  {
+   "number": 236,
+   "title": "Lowest Common Ancestor of a Binary Tree",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 70.3,
+   "leetcode_url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/lowest-common-ancestor-of-a-binary-tree"
+  },
+  {
+   "number": 237,
+   "title": "Delete Node in a Linked List",
+   "difficulty": "Medium",
+   "topic": "Linked Lists",
+   "acceptance": 84.5,
+   "leetcode_url": "https://leetcode.com/problems/delete-node-in-a-linked-list/",
+   "neetcode_url": "https://neetcode.io/solutions/delete-node-in-a-linked-list"
+  },
+  {
+   "number": 238,
+   "title": "Product of Array Except Self",
+   "difficulty": "Medium",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 69.4,
+   "leetcode_url": "https://leetcode.com/problems/product-of-array-except-self/",
+   "neetcode_url": "https://neetcode.io/solutions/product-of-array-except-self"
+  },
+  {
+   "number": 239,
+   "title": "Sliding Window Maximum",
+   "difficulty": "Hard",
+   "topic": "Sliding Window",
+   "acceptance": 49.4,
+   "leetcode_url": "https://leetcode.com/problems/sliding-window-maximum/",
+   "neetcode_url": "https://neetcode.io/solutions/sliding-window-maximum"
+  },
+  {
+   "number": 240,
+   "title": "Search a 2D Matrix II",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 58.3,
+   "leetcode_url": "https://leetcode.com/problems/search-a-2d-matrix-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/search-a-2d-matrix-ii"
+  },
+  {
+   "number": 242,
+   "title": "Valid Anagram",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 68.8,
+   "leetcode_url": "https://leetcode.com/problems/valid-anagram/",
+   "neetcode_url": "https://neetcode.io/solutions/valid-anagram"
+  },
+  {
+   "number": 249,
+   "title": "Group Shifted Strings",
+   "difficulty": "Medium",
+   "topic": "Arrays & Hashing",
+   "acceptance": 67.8,
+   "leetcode_url": "https://leetcode.com/problems/group-shifted-strings/",
+   "neetcode_url": "https://neetcode.io/solutions/group-shifted-strings"
+  },
+  {
+   "number": 258,
+   "title": "Add Digits",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 69.4,
+   "leetcode_url": "https://leetcode.com/problems/add-digits/",
+   "neetcode_url": "https://neetcode.io/solutions/add-digits"
+  },
+  {
+   "number": 268,
+   "title": "Missing Number",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 72.8,
+   "leetcode_url": "https://leetcode.com/problems/missing-number/",
+   "neetcode_url": "https://neetcode.io/solutions/missing-number"
+  },
+  {
+   "number": 278,
+   "title": "First Bad Version",
+   "difficulty": "Easy",
+   "topic": "Binary Search",
+   "acceptance": 47.8,
+   "leetcode_url": "https://leetcode.com/problems/first-bad-version/",
+   "neetcode_url": "https://neetcode.io/solutions/first-bad-version"
+  },
+  {
+   "number": 279,
+   "title": "Perfect Squares",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 57.0,
+   "leetcode_url": "https://leetcode.com/problems/perfect-squares/",
+   "neetcode_url": "https://neetcode.io/solutions/perfect-squares"
+  },
+  {
+   "number": 283,
+   "title": "Move Zeroes",
+   "difficulty": "Easy",
+   "topic": "Two Pointers",
+   "acceptance": 64.5,
+   "leetcode_url": "https://leetcode.com/problems/move-zeroes/",
+   "neetcode_url": "https://neetcode.io/solutions/move-zeroes"
+  },
+  {
+   "number": 287,
+   "title": "Find the Duplicate Number",
+   "difficulty": "Medium",
+   "topic": "Two Pointers",
+   "acceptance": 65.0,
+   "leetcode_url": "https://leetcode.com/problems/find-the-duplicate-number/",
+   "neetcode_url": "https://neetcode.io/solutions/find-the-duplicate-number"
+  },
+  {
+   "number": 292,
+   "title": "Nim Game",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 60.6,
+   "leetcode_url": "https://leetcode.com/problems/nim-game/",
+   "neetcode_url": "https://neetcode.io/solutions/nim-game"
+  },
+  {
+   "number": 297,
+   "title": "Serialize and Deserialize Binary Tree",
+   "difficulty": "Hard",
+   "topic": "Trees & BST",
+   "acceptance": 61.3,
+   "leetcode_url": "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/serialize-and-deserialize-binary-tree"
+  },
+  {
+   "number": 300,
+   "title": "Longest Increasing Subsequence",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 60.1,
+   "leetcode_url": "https://leetcode.com/problems/longest-increasing-subsequence/",
+   "neetcode_url": "https://neetcode.io/solutions/longest-increasing-subsequence"
+  },
+  {
+   "number": 301,
+   "title": "Remove Invalid Parentheses",
+   "difficulty": "Hard",
+   "topic": "Backtracking",
+   "acceptance": 52.5,
+   "leetcode_url": "https://leetcode.com/problems/remove-invalid-parentheses/",
+   "neetcode_url": "https://neetcode.io/solutions/remove-invalid-parentheses"
+  },
+  {
+   "number": 303,
+   "title": "Range Sum Query - Immutable",
+   "difficulty": "Easy",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 73.7,
+   "leetcode_url": "https://leetcode.com/problems/range-sum-query-immutable/",
+   "neetcode_url": "https://neetcode.io/solutions/range-sum-query-immutable"
+  },
+  {
+   "number": 312,
+   "title": "Burst Balloons",
+   "difficulty": "Hard",
+   "topic": "Dynamic Programming",
+   "acceptance": 64.6,
+   "leetcode_url": "https://leetcode.com/problems/burst-balloons/",
+   "neetcode_url": "https://neetcode.io/solutions/burst-balloons"
+  },
+  {
+   "number": 322,
+   "title": "Coin Change",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 49.3,
+   "leetcode_url": "https://leetcode.com/problems/coin-change/",
+   "neetcode_url": "https://neetcode.io/solutions/coin-change"
+  },
+  {
+   "number": 339,
+   "title": "Nested List Weight Sum",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 86.0,
+   "leetcode_url": "https://leetcode.com/problems/nested-list-weight-sum/",
+   "neetcode_url": "https://neetcode.io/solutions/nested-list-weight-sum"
+  },
+  {
+   "number": 343,
+   "title": "Integer Break",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 62.8,
+   "leetcode_url": "https://leetcode.com/problems/integer-break/",
+   "neetcode_url": "https://neetcode.io/solutions/integer-break"
+  },
+  {
+   "number": 344,
+   "title": "Reverse String",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 81.4,
+   "leetcode_url": "https://leetcode.com/problems/reverse-string/",
+   "neetcode_url": "https://neetcode.io/solutions/reverse-string"
+  },
+  {
+   "number": 345,
+   "title": "Reverse Vowels of a String",
+   "difficulty": "Easy",
+   "topic": "Two Pointers",
+   "acceptance": 62.6,
+   "leetcode_url": "https://leetcode.com/problems/reverse-vowels-of-a-string/",
+   "neetcode_url": "https://neetcode.io/solutions/reverse-vowels-of-a-string"
+  },
+  {
+   "number": 347,
+   "title": "Top K Frequent Elements",
+   "difficulty": "Medium",
+   "topic": "Heaps & Priority Queues",
+   "acceptance": 67.5,
+   "leetcode_url": "https://leetcode.com/problems/top-k-frequent-elements/",
+   "neetcode_url": "https://neetcode.io/solutions/top-k-frequent-elements"
+  },
+  {
+   "number": 349,
+   "title": "Intersection of Two Arrays",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 78.5,
+   "leetcode_url": "https://leetcode.com/problems/intersection-of-two-arrays/",
+   "neetcode_url": "https://neetcode.io/solutions/intersection-of-two-arrays"
+  },
+  {
+   "number": 367,
+   "title": "Valid Perfect Square",
+   "difficulty": "Easy",
+   "topic": "Binary Search",
+   "acceptance": 45.1,
+   "leetcode_url": "https://leetcode.com/problems/valid-perfect-square/",
+   "neetcode_url": "https://neetcode.io/solutions/valid-perfect-square"
+  },
+  {
+   "number": 371,
+   "title": "Sum of Two Integers",
+   "difficulty": "Medium",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 55.7,
+   "leetcode_url": "https://leetcode.com/problems/sum-of-two-integers/",
+   "neetcode_url": "https://neetcode.io/solutions/sum-of-two-integers"
+  },
+  {
+   "number": 380,
+   "title": "Insert Delete GetRandom O(1)",
+   "difficulty": "Medium",
+   "topic": "Data Structure Design",
+   "acceptance": 55.6,
+   "leetcode_url": "https://leetcode.com/problems/insert-delete-getrandom-o1/",
+   "neetcode_url": "https://neetcode.io/solutions/insert-delete-getrandom-o1"
+  },
+  {
+   "number": 383,
+   "title": "Ransom Note",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 66.5,
+   "leetcode_url": "https://leetcode.com/problems/ransom-note/",
+   "neetcode_url": "https://neetcode.io/solutions/ransom-note"
+  },
+  {
+   "number": 387,
+   "title": "First Unique Character in a String",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 66.5,
+   "leetcode_url": "https://leetcode.com/problems/first-unique-character-in-a-string/",
+   "neetcode_url": "https://neetcode.io/solutions/first-unique-character-in-a-string"
+  },
+  {
+   "number": 392,
+   "title": "Is Subsequence",
+   "difficulty": "Easy",
+   "topic": "Two Pointers",
+   "acceptance": 49.5,
+   "leetcode_url": "https://leetcode.com/problems/is-subsequence/",
+   "neetcode_url": "https://neetcode.io/solutions/is-subsequence"
+  },
+  {
+   "number": 394,
+   "title": "Decode String",
+   "difficulty": "Medium",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 63.4,
+   "leetcode_url": "https://leetcode.com/problems/decode-string/",
+   "neetcode_url": "https://neetcode.io/solutions/decode-string"
+  },
+  {
+   "number": 396,
+   "title": "Rotate Function",
+   "difficulty": "Medium",
+   "topic": "Matrix & Simulation",
+   "acceptance": 54.1,
+   "leetcode_url": "https://leetcode.com/problems/rotate-function/",
+   "neetcode_url": "https://neetcode.io/solutions/rotate-function"
+  },
+  {
+   "number": 402,
+   "title": "Remove K Digits",
+   "difficulty": "Medium",
+   "topic": "Greedy",
+   "acceptance": 37.8,
+   "leetcode_url": "https://leetcode.com/problems/remove-k-digits/",
+   "neetcode_url": "https://neetcode.io/solutions/remove-k-digits"
+  },
+  {
+   "number": 407,
+   "title": "Trapping Rain Water II",
+   "difficulty": "Hard",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 64.3,
+   "leetcode_url": "https://leetcode.com/problems/trapping-rain-water-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/trapping-rain-water-ii"
+  },
+  {
+   "number": 408,
+   "title": "Valid Word Abbreviation",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 37.1,
+   "leetcode_url": "https://leetcode.com/problems/valid-word-abbreviation/",
+   "neetcode_url": "https://neetcode.io/solutions/valid-word-abbreviation"
+  },
+  {
+   "number": 409,
+   "title": "Longest Palindrome",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 56.3,
+   "leetcode_url": "https://leetcode.com/problems/longest-palindrome/",
+   "neetcode_url": "https://neetcode.io/solutions/longest-palindrome"
+  },
+  {
+   "number": 413,
+   "title": "Arithmetic Slices",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 64.9,
+   "leetcode_url": "https://leetcode.com/problems/arithmetic-slices/",
+   "neetcode_url": "https://neetcode.io/solutions/arithmetic-slices"
+  },
+  {
+   "number": 415,
+   "title": "Add Strings",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 52.3,
+   "leetcode_url": "https://leetcode.com/problems/add-strings/",
+   "neetcode_url": "https://neetcode.io/solutions/add-strings"
+  },
+  {
+   "number": 424,
+   "title": "Longest Repeating Character Replacement",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 60.9,
+   "leetcode_url": "https://leetcode.com/problems/longest-repeating-character-replacement/",
+   "neetcode_url": "https://neetcode.io/solutions/longest-repeating-character-replacement"
+  },
+  {
+   "number": 432,
+   "title": "All O`one Data Structure",
+   "difficulty": "Hard",
+   "topic": "Data Structure Design",
+   "acceptance": 44.7,
+   "leetcode_url": "https://leetcode.com/problems/all-oone-data-structure/",
+   "neetcode_url": "https://neetcode.io/solutions/all-oone-data-structure"
+  },
+  {
+   "number": 438,
+   "title": "Find All Anagrams in a String",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 54.7,
+   "leetcode_url": "https://leetcode.com/problems/find-all-anagrams-in-a-string/",
+   "neetcode_url": "https://neetcode.io/solutions/find-all-anagrams-in-a-string"
+  },
+  {
+   "number": 441,
+   "title": "Arranging Coins",
+   "difficulty": "Easy",
+   "topic": "Binary Search",
+   "acceptance": 48.7,
+   "leetcode_url": "https://leetcode.com/problems/arranging-coins/",
+   "neetcode_url": "https://neetcode.io/solutions/arranging-coins"
+  },
+  {
+   "number": 442,
+   "title": "Find All Duplicates in an Array",
+   "difficulty": "Medium",
+   "topic": "Arrays & Hashing",
+   "acceptance": 77.2,
+   "leetcode_url": "https://leetcode.com/problems/find-all-duplicates-in-an-array/",
+   "neetcode_url": "https://neetcode.io/solutions/find-all-duplicates-in-an-array"
+  },
+  {
+   "number": 451,
+   "title": "Sort Characters By Frequency",
+   "difficulty": "Medium",
+   "topic": "Arrays & Hashing",
+   "acceptance": 75.9,
+   "leetcode_url": "https://leetcode.com/problems/sort-characters-by-frequency/",
+   "neetcode_url": "https://neetcode.io/solutions/sort-characters-by-frequency"
+  },
+  {
+   "number": 485,
+   "title": "Max Consecutive Ones",
+   "difficulty": "Easy",
+   "topic": "Sliding Window",
+   "acceptance": 66.3,
+   "leetcode_url": "https://leetcode.com/problems/max-consecutive-ones/",
+   "neetcode_url": "https://neetcode.io/solutions/max-consecutive-ones"
+  },
+  {
+   "number": 486,
+   "title": "Predict the Winner",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 60.0,
+   "leetcode_url": "https://leetcode.com/problems/predict-the-winner/",
+   "neetcode_url": "https://neetcode.io/solutions/predict-the-winner"
+  },
+  {
+   "number": 493,
+   "title": "Reverse Pairs",
+   "difficulty": "Hard",
+   "topic": "Other / Specialized",
+   "acceptance": 35.4,
+   "leetcode_url": "https://leetcode.com/problems/reverse-pairs/",
+   "neetcode_url": "https://neetcode.io/solutions/reverse-pairs"
+  },
+  {
+   "number": 494,
+   "title": "Target Sum",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 53.0,
+   "leetcode_url": "https://leetcode.com/problems/target-sum/",
+   "neetcode_url": "https://neetcode.io/solutions/target-sum"
+  },
+  {
+   "number": 496,
+   "title": "Next Greater Element I",
+   "difficulty": "Easy",
+   "topic": "Monotonic Stack / Deque",
+   "acceptance": 77.0,
+   "leetcode_url": "https://leetcode.com/problems/next-greater-element-i/",
+   "neetcode_url": "https://neetcode.io/solutions/next-greater-element-i"
+  },
+  {
+   "number": 503,
+   "title": "Next Greater Element II",
+   "difficulty": "Medium",
+   "topic": "Monotonic Stack / Deque",
+   "acceptance": 69.3,
+   "leetcode_url": "https://leetcode.com/problems/next-greater-element-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/next-greater-element-ii"
+  },
+  {
+   "number": 509,
+   "title": "Fibonacci Number",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 74.7,
+   "leetcode_url": "https://leetcode.com/problems/fibonacci-number/",
+   "neetcode_url": "https://neetcode.io/solutions/fibonacci-number"
+  },
+  {
+   "number": 511,
+   "title": "Game Play Analysis I",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 76.8,
+   "leetcode_url": "https://leetcode.com/problems/game-play-analysis-i/",
+   "neetcode_url": "https://neetcode.io/solutions/game-play-analysis-i"
+  },
+  {
+   "number": 523,
+   "title": "Continuous Subarray Sum",
+   "difficulty": "Medium",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 31.7,
+   "leetcode_url": "https://leetcode.com/problems/continuous-subarray-sum/",
+   "neetcode_url": "https://neetcode.io/solutions/continuous-subarray-sum"
+  },
+  {
+   "number": 525,
+   "title": "Contiguous Array",
+   "difficulty": "Medium",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 52.6,
+   "leetcode_url": "https://leetcode.com/problems/contiguous-array/",
+   "neetcode_url": "https://neetcode.io/solutions/contiguous-array"
+  },
+  {
+   "number": 540,
+   "title": "Single Element in a Sorted Array",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 59.5,
+   "leetcode_url": "https://leetcode.com/problems/single-element-in-a-sorted-array/",
+   "neetcode_url": "https://neetcode.io/solutions/single-element-in-a-sorted-array"
+  },
+  {
+   "number": 541,
+   "title": "Reverse String II",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 54.7,
+   "leetcode_url": "https://leetcode.com/problems/reverse-string-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/reverse-string-ii"
+  },
+  {
+   "number": 543,
+   "title": "Diameter of Binary Tree",
+   "difficulty": "Easy",
+   "topic": "Trees & BST",
+   "acceptance": 66.4,
+   "leetcode_url": "https://leetcode.com/problems/diameter-of-binary-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/diameter-of-binary-tree"
+  },
+  {
+   "number": 560,
+   "title": "Subarray Sum Equals K",
+   "difficulty": "Medium",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 48.3,
+   "leetcode_url": "https://leetcode.com/problems/subarray-sum-equals-k/",
+   "neetcode_url": "https://neetcode.io/solutions/subarray-sum-equals-k"
+  },
+  {
+   "number": 567,
+   "title": "Permutation in String",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 49.9,
+   "leetcode_url": "https://leetcode.com/problems/permutation-in-string/",
+   "neetcode_url": "https://neetcode.io/solutions/permutation-in-string"
+  },
+  {
+   "number": 577,
+   "title": "Employee Bonus",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 78.3,
+   "leetcode_url": "https://leetcode.com/problems/employee-bonus/",
+   "neetcode_url": "https://neetcode.io/solutions/employee-bonus"
+  },
+  {
+   "number": 584,
+   "title": "Find Customer Referee",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 73.7,
+   "leetcode_url": "https://leetcode.com/problems/find-customer-referee/",
+   "neetcode_url": "https://neetcode.io/solutions/find-customer-referee"
+  },
+  {
+   "number": 585,
+   "title": "Investments in 2016",
+   "difficulty": "Medium",
+   "topic": "SQL",
+   "acceptance": 52.1,
+   "leetcode_url": "https://leetcode.com/problems/investments-in-2016/",
+   "neetcode_url": "https://neetcode.io/solutions/investments-in-2016"
+  },
+  {
+   "number": 595,
+   "title": "Big Countries",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 69.0,
+   "leetcode_url": "https://leetcode.com/problems/big-countries/",
+   "neetcode_url": "https://neetcode.io/solutions/big-countries"
+  },
+  {
+   "number": 605,
+   "title": "Can Place Flowers",
+   "difficulty": "Easy",
+   "topic": "Greedy",
+   "acceptance": 29.3,
+   "leetcode_url": "https://leetcode.com/problems/can-place-flowers/",
+   "neetcode_url": "https://neetcode.io/solutions/can-place-flowers"
+  },
+  {
+   "number": 610,
+   "title": "Triangle Judgement",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 75.4,
+   "leetcode_url": "https://leetcode.com/problems/triangle-judgement/",
+   "neetcode_url": "https://neetcode.io/solutions/triangle-judgement"
+  },
+  {
+   "number": 620,
+   "title": "Not Boring Movies",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 75.3,
+   "leetcode_url": "https://leetcode.com/problems/not-boring-movies/",
+   "neetcode_url": "https://neetcode.io/solutions/not-boring-movies"
+  },
+  {
+   "number": 621,
+   "title": "Task Scheduler",
+   "difficulty": "Medium",
+   "topic": "Heaps & Priority Queues",
+   "acceptance": 64.0,
+   "leetcode_url": "https://leetcode.com/problems/task-scheduler/",
+   "neetcode_url": "https://neetcode.io/solutions/task-scheduler"
+  },
+  {
+   "number": 628,
+   "title": "Maximum Product of Three Numbers",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 48.3,
+   "leetcode_url": "https://leetcode.com/problems/maximum-product-of-three-numbers/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-product-of-three-numbers"
+  },
+  {
+   "number": 633,
+   "title": "Sum of Square Numbers",
+   "difficulty": "Medium",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 37.1,
+   "leetcode_url": "https://leetcode.com/problems/sum-of-square-numbers/",
+   "neetcode_url": "https://neetcode.io/solutions/sum-of-square-numbers"
+  },
+  {
+   "number": 636,
+   "title": "Exclusive Time of Functions",
+   "difficulty": "Medium",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 66.3,
+   "leetcode_url": "https://leetcode.com/problems/exclusive-time-of-functions/",
+   "neetcode_url": "https://neetcode.io/solutions/exclusive-time-of-functions"
+  },
+  {
+   "number": 643,
+   "title": "Maximum Average Subarray I",
+   "difficulty": "Easy",
+   "topic": "Sliding Window",
+   "acceptance": 49.4,
+   "leetcode_url": "https://leetcode.com/problems/maximum-average-subarray-i/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-average-subarray-i"
+  },
+  {
+   "number": 645,
+   "title": "Set Mismatch",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 43.2,
+   "leetcode_url": "https://leetcode.com/problems/set-mismatch/",
+   "neetcode_url": "https://neetcode.io/solutions/set-mismatch"
+  },
+  {
+   "number": 653,
+   "title": "Two Sum IV - Input is a BST",
+   "difficulty": "Easy",
+   "topic": "Trees & BST",
+   "acceptance": 63.8,
+   "leetcode_url": "https://leetcode.com/problems/two-sum-iv-input-is-a-bst/",
+   "neetcode_url": "https://neetcode.io/solutions/two-sum-iv-input-is-a-bst"
+  },
+  {
+   "number": 658,
+   "title": "Find K Closest Elements",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 50.2,
+   "leetcode_url": "https://leetcode.com/problems/find-k-closest-elements/",
+   "neetcode_url": "https://neetcode.io/solutions/find-k-closest-elements"
+  },
+  {
+   "number": 678,
+   "title": "Valid Parenthesis String",
+   "difficulty": "Medium",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 42.9,
+   "leetcode_url": "https://leetcode.com/problems/valid-parenthesis-string/",
+   "neetcode_url": "https://neetcode.io/solutions/valid-parenthesis-string"
+  },
+  {
+   "number": 680,
+   "title": "Valid Palindrome II",
+   "difficulty": "Easy",
+   "topic": "Two Pointers",
+   "acceptance": 44.9,
+   "leetcode_url": "https://leetcode.com/problems/valid-palindrome-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/valid-palindrome-ii"
+  },
+  {
+   "number": 682,
+   "title": "Baseball Game",
+   "difficulty": "Easy",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 81.3,
+   "leetcode_url": "https://leetcode.com/problems/baseball-game/",
+   "neetcode_url": "https://neetcode.io/solutions/baseball-game"
+  },
+  {
+   "number": 700,
+   "title": "Search in a Binary Search Tree",
+   "difficulty": "Easy",
+   "topic": "Trees & BST",
+   "acceptance": 83.2,
+   "leetcode_url": "https://leetcode.com/problems/search-in-a-binary-search-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/search-in-a-binary-search-tree"
+  },
+  {
+   "number": 704,
+   "title": "Binary Search",
+   "difficulty": "Easy",
+   "topic": "Binary Search",
+   "acceptance": 61.4,
+   "leetcode_url": "https://leetcode.com/problems/binary-search/",
+   "neetcode_url": "https://neetcode.io/solutions/binary-search"
+  },
+  {
+   "number": 713,
+   "title": "Subarray Product Less Than K",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 54.9,
+   "leetcode_url": "https://leetcode.com/problems/subarray-product-less-than-k/",
+   "neetcode_url": "https://neetcode.io/solutions/subarray-product-less-than-k"
+  },
+  {
+   "number": 724,
+   "title": "Find Pivot Index",
+   "difficulty": "Easy",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 64.1,
+   "leetcode_url": "https://leetcode.com/problems/find-pivot-index/",
+   "neetcode_url": "https://neetcode.io/solutions/find-pivot-index"
+  },
+  {
+   "number": 735,
+   "title": "Asteroid Collision",
+   "difficulty": "Medium",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 49.3,
+   "leetcode_url": "https://leetcode.com/problems/asteroid-collision/",
+   "neetcode_url": "https://neetcode.io/solutions/asteroid-collision"
+  },
+  {
+   "number": 739,
+   "title": "Daily Temperatures",
+   "difficulty": "Medium",
+   "topic": "Monotonic Stack / Deque",
+   "acceptance": 69.3,
+   "leetcode_url": "https://leetcode.com/problems/daily-temperatures/",
+   "neetcode_url": "https://neetcode.io/solutions/daily-temperatures"
+  },
+  {
+   "number": 746,
+   "title": "Min Cost Climbing Stairs",
+   "difficulty": "Easy",
+   "topic": "Dynamic Programming",
+   "acceptance": 68.8,
+   "leetcode_url": "https://leetcode.com/problems/min-cost-climbing-stairs/",
+   "neetcode_url": "https://neetcode.io/solutions/min-cost-climbing-stairs"
+  },
+  {
+   "number": 778,
+   "title": "Swim in Rising Water",
+   "difficulty": "Hard",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 68.3,
+   "leetcode_url": "https://leetcode.com/problems/swim-in-rising-water/",
+   "neetcode_url": "https://neetcode.io/solutions/swim-in-rising-water"
+  },
+  {
+   "number": 787,
+   "title": "Cheapest Flights Within K Stops",
+   "difficulty": "Medium",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 42.7,
+   "leetcode_url": "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
+   "neetcode_url": "https://neetcode.io/solutions/cheapest-flights-within-k-stops"
+  },
+  {
+   "number": 796,
+   "title": "Rotate String",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 66.5,
+   "leetcode_url": "https://leetcode.com/problems/rotate-string/",
+   "neetcode_url": "https://neetcode.io/solutions/rotate-string"
+  },
+  {
+   "number": 835,
+   "title": "Image Overlap",
+   "difficulty": "Medium",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 70.9,
+   "leetcode_url": "https://leetcode.com/problems/image-overlap/",
+   "neetcode_url": "https://neetcode.io/solutions/image-overlap"
+  },
+  {
+   "number": 841,
+   "title": "Keys and Rooms",
+   "difficulty": "Medium",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 76.3,
+   "leetcode_url": "https://leetcode.com/problems/keys-and-rooms/",
+   "neetcode_url": "https://neetcode.io/solutions/keys-and-rooms"
+  },
+  {
+   "number": 852,
+   "title": "Peak Index in a Mountain Array",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 66.6,
+   "leetcode_url": "https://leetcode.com/problems/peak-index-in-a-mountain-array/",
+   "neetcode_url": "https://neetcode.io/solutions/peak-index-in-a-mountain-array"
+  },
+  {
+   "number": 856,
+   "title": "Score of Parentheses",
+   "difficulty": "Medium",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 65.9,
+   "leetcode_url": "https://leetcode.com/problems/score-of-parentheses/",
+   "neetcode_url": "https://neetcode.io/solutions/score-of-parentheses"
+  },
+  {
+   "number": 860,
+   "title": "Lemonade Change",
+   "difficulty": "Easy",
+   "topic": "Greedy",
+   "acceptance": 59.5,
+   "leetcode_url": "https://leetcode.com/problems/lemonade-change/",
+   "neetcode_url": "https://neetcode.io/solutions/lemonade-change"
+  },
+  {
+   "number": 862,
+   "title": "Shortest Subarray with Sum at Least K",
+   "difficulty": "Hard",
+   "topic": "Monotonic Stack / Deque",
+   "acceptance": 33.3,
+   "leetcode_url": "https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/",
+   "neetcode_url": "https://neetcode.io/solutions/shortest-subarray-with-sum-at-least-k"
+  },
+  {
+   "number": 863,
+   "title": "All Nodes Distance K in Binary Tree",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 68.2,
+   "leetcode_url": "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/all-nodes-distance-k-in-binary-tree"
+  },
+  {
+   "number": 875,
+   "title": "Koko Eating Bananas",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 50.7,
+   "leetcode_url": "https://leetcode.com/problems/koko-eating-bananas/",
+   "neetcode_url": "https://neetcode.io/solutions/koko-eating-bananas"
+  },
+  {
+   "number": 876,
+   "title": "Middle of the Linked List",
+   "difficulty": "Easy",
+   "topic": "Linked Lists",
+   "acceptance": 82.5,
+   "leetcode_url": "https://leetcode.com/problems/middle-of-the-linked-list/",
+   "neetcode_url": "https://neetcode.io/solutions/middle-of-the-linked-list"
+  },
+  {
+   "number": 877,
+   "title": "Stone Game",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 77.2,
+   "leetcode_url": "https://leetcode.com/problems/stone-game/",
+   "neetcode_url": "https://neetcode.io/solutions/stone-game"
+  },
+  {
+   "number": 901,
+   "title": "Online Stock Span",
+   "difficulty": "Medium",
+   "topic": "Monotonic Stack / Deque",
+   "acceptance": 69.9,
+   "leetcode_url": "https://leetcode.com/problems/online-stock-span/",
+   "neetcode_url": "https://neetcode.io/solutions/online-stock-span"
+  },
+  {
+   "number": 904,
+   "title": "Fruit Into Baskets",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 52.7,
+   "leetcode_url": "https://leetcode.com/problems/fruit-into-baskets/",
+   "neetcode_url": "https://neetcode.io/solutions/fruit-into-baskets"
+  },
+  {
+   "number": 912,
+   "title": "Sort an Array",
+   "difficulty": "Medium",
+   "topic": "Intervals & Sorting",
+   "acceptance": 55.5,
+   "leetcode_url": "https://leetcode.com/problems/sort-an-array/",
+   "neetcode_url": "https://neetcode.io/solutions/sort-an-array"
+  },
+  {
+   "number": 921,
+   "title": "Minimum Add to Make Parentheses Valid",
+   "difficulty": "Medium",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 74.4,
+   "leetcode_url": "https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/",
+   "neetcode_url": "https://neetcode.io/solutions/minimum-add-to-make-parentheses-valid"
+  },
+  {
+   "number": 974,
+   "title": "Subarray Sums Divisible by K",
+   "difficulty": "Medium",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 56.9,
+   "leetcode_url": "https://leetcode.com/problems/subarray-sums-divisible-by-k/",
+   "neetcode_url": "https://neetcode.io/solutions/subarray-sums-divisible-by-k"
+  },
+  {
+   "number": 977,
+   "title": "Squares of a Sorted Array",
+   "difficulty": "Easy",
+   "topic": "Two Pointers",
+   "acceptance": 74.2,
+   "leetcode_url": "https://leetcode.com/problems/squares-of-a-sorted-array/",
+   "neetcode_url": "https://neetcode.io/solutions/squares-of-a-sorted-array"
+  },
+  {
+   "number": 986,
+   "title": "Interval List Intersections",
+   "difficulty": "Medium",
+   "topic": "Intervals & Sorting",
+   "acceptance": 73.2,
+   "leetcode_url": "https://leetcode.com/problems/interval-list-intersections/",
+   "neetcode_url": "https://neetcode.io/solutions/interval-list-intersections"
+  },
+  {
+   "number": 987,
+   "title": "Vertical Order Traversal of a Binary Tree",
+   "difficulty": "Hard",
+   "topic": "Trees & BST",
+   "acceptance": 54.9,
+   "leetcode_url": "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/",
+   "neetcode_url": "https://neetcode.io/solutions/vertical-order-traversal-of-a-binary-tree"
+  },
+  {
+   "number": 994,
+   "title": "Rotting Oranges",
+   "difficulty": "Medium",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 59.6,
+   "leetcode_url": "https://leetcode.com/problems/rotting-oranges/",
+   "neetcode_url": "https://neetcode.io/solutions/rotting-oranges"
+  },
+  {
+   "number": 1004,
+   "title": "Max Consecutive Ones III",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 68.6,
+   "leetcode_url": "https://leetcode.com/problems/max-consecutive-ones-iii/",
+   "neetcode_url": "https://neetcode.io/solutions/max-consecutive-ones-iii"
+  },
+  {
+   "number": 1021,
+   "title": "Remove Outermost Parentheses",
+   "difficulty": "Easy",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 88.4,
+   "leetcode_url": "https://leetcode.com/problems/remove-outermost-parentheses/",
+   "neetcode_url": "https://neetcode.io/solutions/remove-outermost-parentheses"
+  },
+  {
+   "number": 1045,
+   "title": "Customers Who Bought All Products",
+   "difficulty": "Medium",
+   "topic": "SQL",
+   "acceptance": 64.7,
+   "leetcode_url": "https://leetcode.com/problems/customers-who-bought-all-products/",
+   "neetcode_url": "https://neetcode.io/solutions/customers-who-bought-all-products"
+  },
+  {
+   "number": 1071,
+   "title": "Greatest Common Divisor of Strings",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 54.5,
+   "leetcode_url": "https://leetcode.com/problems/greatest-common-divisor-of-strings/",
+   "neetcode_url": "https://neetcode.io/solutions/greatest-common-divisor-of-strings"
+  },
+  {
+   "number": 1091,
+   "title": "Shortest Path in Binary Matrix",
+   "difficulty": "Medium",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 52.3,
+   "leetcode_url": "https://leetcode.com/problems/shortest-path-in-binary-matrix/",
+   "neetcode_url": "https://neetcode.io/solutions/shortest-path-in-binary-matrix"
+  },
+  {
+   "number": 1096,
+   "title": "Brace Expansion II",
+   "difficulty": "Hard",
+   "topic": "Backtracking",
+   "acceptance": 79.5,
+   "leetcode_url": "https://leetcode.com/problems/brace-expansion-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/brace-expansion-ii"
+  },
+  {
+   "number": 1140,
+   "title": "Stone Game II",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 75.7,
+   "leetcode_url": "https://leetcode.com/problems/stone-game-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/stone-game-ii"
+  },
+  {
+   "number": 1143,
+   "title": "Longest Common Subsequence",
+   "difficulty": "Medium",
+   "topic": "Other / Specialized",
+   "acceptance": 59.7,
+   "leetcode_url": "https://leetcode.com/problems/longest-common-subsequence/",
+   "neetcode_url": "https://neetcode.io/solutions/longest-common-subsequence"
+  },
+  {
+   "number": 1148,
+   "title": "Article Views I",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 77.0,
+   "leetcode_url": "https://leetcode.com/problems/article-views-i/",
+   "neetcode_url": "https://neetcode.io/solutions/article-views-i"
+  },
+  {
+   "number": 1174,
+   "title": "Immediate Food Delivery II",
+   "difficulty": "Medium",
+   "topic": "SQL",
+   "acceptance": 57.3,
+   "leetcode_url": "https://leetcode.com/problems/immediate-food-delivery-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/immediate-food-delivery-ii"
+  },
+  {
+   "number": 1193,
+   "title": "Monthly Transactions I",
+   "difficulty": "Medium",
+   "topic": "SQL",
+   "acceptance": 60.1,
+   "leetcode_url": "https://leetcode.com/problems/monthly-transactions-i/",
+   "neetcode_url": "https://neetcode.io/solutions/monthly-transactions-i"
+  },
+  {
+   "number": 1217,
+   "title": "Minimum Cost to Move Chips to The Same Position",
+   "difficulty": "Easy",
+   "topic": "Other / Specialized",
+   "acceptance": 73.3,
+   "leetcode_url": "https://leetcode.com/problems/minimum-cost-to-move-chips-to-the-same-position/",
+   "neetcode_url": "https://neetcode.io/solutions/minimum-cost-to-move-chips-to-the-same-position"
+  },
+  {
+   "number": 1218,
+   "title": "Longest Arithmetic Subsequence of Given Difference",
+   "difficulty": "Medium",
+   "topic": "Dynamic Programming",
+   "acceptance": 54.3,
+   "leetcode_url": "https://leetcode.com/problems/longest-arithmetic-subsequence-of-given-difference/",
+   "neetcode_url": "https://neetcode.io/solutions/longest-arithmetic-subsequence-of-given-difference"
+  },
+  {
+   "number": 1235,
+   "title": "Maximum Profit in Job Scheduling",
+   "difficulty": "Hard",
+   "topic": "Dynamic Programming",
+   "acceptance": 54.9,
+   "leetcode_url": "https://leetcode.com/problems/maximum-profit-in-job-scheduling/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-profit-in-job-scheduling"
+  },
+  {
+   "number": 1248,
+   "title": "Count Number of Nice Subarrays",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 75.8,
+   "leetcode_url": "https://leetcode.com/problems/count-number-of-nice-subarrays/",
+   "neetcode_url": "https://neetcode.io/solutions/count-number-of-nice-subarrays"
+  },
+  {
+   "number": 1249,
+   "title": "Minimum Remove to Make Valid Parentheses",
+   "difficulty": "Medium",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 71.7,
+   "leetcode_url": "https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/",
+   "neetcode_url": "https://neetcode.io/solutions/minimum-remove-to-make-valid-parentheses"
+  },
+  {
+   "number": 1251,
+   "title": "Average Selling Price",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 38.0,
+   "leetcode_url": "https://leetcode.com/problems/average-selling-price/",
+   "neetcode_url": "https://neetcode.io/solutions/average-selling-price"
+  },
+  {
+   "number": 1280,
+   "title": "Students and Examinations",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 62.2,
+   "leetcode_url": "https://leetcode.com/problems/students-and-examinations/",
+   "neetcode_url": "https://neetcode.io/solutions/students-and-examinations"
+  },
+  {
+   "number": 1283,
+   "title": "Find the Smallest Divisor Given a Threshold",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 66.9,
+   "leetcode_url": "https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/",
+   "neetcode_url": "https://neetcode.io/solutions/find-the-smallest-divisor-given-a-threshold"
+  },
+  {
+   "number": 1291,
+   "title": "Sequential Digits",
+   "difficulty": "Medium",
+   "topic": "Other / Specialized",
+   "acceptance": 68.6,
+   "leetcode_url": "https://leetcode.com/problems/sequential-digits/",
+   "neetcode_url": "https://neetcode.io/solutions/sequential-digits"
+  },
+  {
+   "number": 1295,
+   "title": "Find Numbers with Even Number of Digits",
+   "difficulty": "Easy",
+   "topic": "Other / Specialized",
+   "acceptance": 80.1,
+   "leetcode_url": "https://leetcode.com/problems/find-numbers-with-even-number-of-digits/",
+   "neetcode_url": "https://neetcode.io/solutions/find-numbers-with-even-number-of-digits"
+  },
+  {
+   "number": 1321,
+   "title": "Restaurant Growth",
+   "difficulty": "Medium",
+   "topic": "SQL",
+   "acceptance": 60.1,
+   "leetcode_url": "https://leetcode.com/problems/restaurant-growth/",
+   "neetcode_url": "https://neetcode.io/solutions/restaurant-growth"
+  },
+  {
+   "number": 1331,
+   "title": "Rank Transform of an Array",
+   "difficulty": "Easy",
+   "topic": "Intervals & Sorting",
+   "acceptance": 74.0,
+   "leetcode_url": "https://leetcode.com/problems/rank-transform-of-an-array/",
+   "neetcode_url": "https://neetcode.io/solutions/rank-transform-of-an-array"
+  },
+  {
+   "number": 1342,
+   "title": "Number of Steps to Reduce a Number to Zero",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 85.9,
+   "leetcode_url": "https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/",
+   "neetcode_url": "https://neetcode.io/solutions/number-of-steps-to-reduce-a-number-to-zero"
+  },
+  {
+   "number": 1344,
+   "title": "Angle Between Hands of a Clock",
+   "difficulty": "Medium",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 69.9,
+   "leetcode_url": "https://leetcode.com/problems/angle-between-hands-of-a-clock/",
+   "neetcode_url": "https://neetcode.io/solutions/angle-between-hands-of-a-clock"
+  },
+  {
+   "number": 1358,
+   "title": "Number of Substrings Containing All Three Characters",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 74.4,
+   "leetcode_url": "https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/",
+   "neetcode_url": "https://neetcode.io/solutions/number-of-substrings-containing-all-three-characters"
+  },
+  {
+   "number": 1365,
+   "title": "How Many Numbers Are Smaller Than the Current Number",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 87.5,
+   "leetcode_url": "https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/",
+   "neetcode_url": "https://neetcode.io/solutions/how-many-numbers-are-smaller-than-the-current-number"
+  },
+  {
+   "number": 1386,
+   "title": "Cinema Seat Allocation",
+   "difficulty": "Medium",
+   "topic": "Greedy",
+   "acceptance": 57.0,
+   "leetcode_url": "https://leetcode.com/problems/cinema-seat-allocation/",
+   "neetcode_url": "https://neetcode.io/solutions/cinema-seat-allocation"
+  },
+  {
+   "number": 1431,
+   "title": "Kids With the Greatest Number of Candies",
+   "difficulty": "Easy",
+   "topic": "Other / Specialized",
+   "acceptance": 88.0,
+   "leetcode_url": "https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/",
+   "neetcode_url": "https://neetcode.io/solutions/kids-with-the-greatest-number-of-candies"
+  },
+  {
+   "number": 1456,
+   "title": "Maximum Number of Vowels in a Substring of Given Length",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 63.1,
+   "leetcode_url": "https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-number-of-vowels-in-a-substring-of-given-length"
+  },
+  {
+   "number": 1475,
+   "title": "Final Prices With a Special Discount in a Shop",
+   "difficulty": "Easy",
+   "topic": "Monotonic Stack / Deque",
+   "acceptance": 84.4,
+   "leetcode_url": "https://leetcode.com/problems/final-prices-with-a-special-discount-in-a-shop/",
+   "neetcode_url": "https://neetcode.io/solutions/final-prices-with-a-special-discount-in-a-shop"
+  },
+  {
+   "number": 1477,
+   "title": "Find Two Non-overlapping Sub-arrays Each With Target Sum",
+   "difficulty": "Medium",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 49.7,
+   "leetcode_url": "https://leetcode.com/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/",
+   "neetcode_url": "https://neetcode.io/solutions/find-two-non-overlapping-sub-arrays-each-with-target-sum"
+  },
+  {
+   "number": 1480,
+   "title": "Running Sum of 1d Array",
+   "difficulty": "Easy",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 87.1,
+   "leetcode_url": "https://leetcode.com/problems/running-sum-of-1d-array/",
+   "neetcode_url": "https://neetcode.io/solutions/running-sum-of-1d-array"
+  },
+  {
+   "number": 1482,
+   "title": "Minimum Number of Days to Make m Bouquets",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 57.3,
+   "leetcode_url": "https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/",
+   "neetcode_url": "https://neetcode.io/solutions/minimum-number-of-days-to-make-m-bouquets"
+  },
+  {
+   "number": 1502,
+   "title": "Can Make Arithmetic Progression From Sequence",
+   "difficulty": "Easy",
+   "topic": "Intervals & Sorting",
+   "acceptance": 68.7,
+   "leetcode_url": "https://leetcode.com/problems/can-make-arithmetic-progression-from-sequence/",
+   "neetcode_url": "https://neetcode.io/solutions/can-make-arithmetic-progression-from-sequence"
+  },
+  {
+   "number": 1539,
+   "title": "Kth Missing Positive Number",
+   "difficulty": "Easy",
+   "topic": "Binary Search",
+   "acceptance": 64.0,
+   "leetcode_url": "https://leetcode.com/problems/kth-missing-positive-number/",
+   "neetcode_url": "https://neetcode.io/solutions/kth-missing-positive-number"
+  },
+  {
+   "number": 1541,
+   "title": "Minimum Insertions to Balance a Parentheses String",
+   "difficulty": "Medium",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 62.0,
+   "leetcode_url": "https://leetcode.com/problems/minimum-insertions-to-balance-a-parentheses-string/",
+   "neetcode_url": "https://neetcode.io/solutions/minimum-insertions-to-balance-a-parentheses-string"
+  },
+  {
+   "number": 1581,
+   "title": "Customer Who Visited but Did Not Make Any Transactions",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 68.9,
+   "leetcode_url": "https://leetcode.com/problems/customer-who-visited-but-did-not-make-any-transactions/",
+   "neetcode_url": "https://neetcode.io/solutions/customer-who-visited-but-did-not-make-any-transactions"
+  },
+  {
+   "number": 1614,
+   "title": "Maximum Nesting Depth of the Parentheses",
+   "difficulty": "Easy",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 86.1,
+   "leetcode_url": "https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-nesting-depth-of-the-parentheses"
+  },
+  {
+   "number": 1650,
+   "title": "Lowest Common Ancestor of a Binary Tree III",
+   "difficulty": "Medium",
+   "topic": "Trees & BST",
+   "acceptance": 83.0,
+   "leetcode_url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iii/",
+   "neetcode_url": "https://neetcode.io/solutions/lowest-common-ancestor-of-a-binary-tree-iii"
+  },
+  {
+   "number": 1674,
+   "title": "Minimum Moves to Make Array Complementary",
+   "difficulty": "Medium",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 64.9,
+   "leetcode_url": "https://leetcode.com/problems/minimum-moves-to-make-array-complementary/",
+   "neetcode_url": "https://neetcode.io/solutions/minimum-moves-to-make-array-complementary"
+  },
+  {
+   "number": 1683,
+   "title": "Invalid Tweets",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 85.3,
+   "leetcode_url": "https://leetcode.com/problems/invalid-tweets/",
+   "neetcode_url": "https://neetcode.io/solutions/invalid-tweets"
+  },
+  {
+   "number": 1700,
+   "title": "Number of Students Unable to Eat Lunch",
+   "difficulty": "Easy",
+   "topic": "Matrix & Simulation",
+   "acceptance": 80.1,
+   "leetcode_url": "https://leetcode.com/problems/number-of-students-unable-to-eat-lunch/",
+   "neetcode_url": "https://neetcode.io/solutions/number-of-students-unable-to-eat-lunch"
+  },
+  {
+   "number": 1732,
+   "title": "Find the Highest Altitude",
+   "difficulty": "Easy",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 84.6,
+   "leetcode_url": "https://leetcode.com/problems/find-the-highest-altitude/",
+   "neetcode_url": "https://neetcode.io/solutions/find-the-highest-altitude"
+  },
+  {
+   "number": 1752,
+   "title": "Check if Array Is Sorted and Rotated",
+   "difficulty": "Easy",
+   "topic": "Matrix & Simulation",
+   "acceptance": 57.8,
+   "leetcode_url": "https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/",
+   "neetcode_url": "https://neetcode.io/solutions/check-if-array-is-sorted-and-rotated"
+  },
+  {
+   "number": 1757,
+   "title": "Recyclable and Low Fat Products",
+   "difficulty": "Easy",
+   "topic": "SQL",
+   "acceptance": 88.7,
+   "leetcode_url": "https://leetcode.com/problems/recyclable-and-low-fat-products/",
+   "neetcode_url": "https://neetcode.io/solutions/recyclable-and-low-fat-products"
+  },
+  {
+   "number": 1762,
+   "title": "Buildings With an Ocean View",
+   "difficulty": "Medium",
+   "topic": "Monotonic Stack / Deque",
+   "acceptance": 80.9,
+   "leetcode_url": "https://leetcode.com/problems/buildings-with-an-ocean-view/",
+   "neetcode_url": "https://neetcode.io/solutions/buildings-with-an-ocean-view"
+  },
+  {
+   "number": 1768,
+   "title": "Merge Strings Alternately",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 82.1,
+   "leetcode_url": "https://leetcode.com/problems/merge-strings-alternately/",
+   "neetcode_url": "https://neetcode.io/solutions/merge-strings-alternately"
+  },
+  {
+   "number": 1796,
+   "title": "Second Largest Digit in a String",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 55.5,
+   "leetcode_url": "https://leetcode.com/problems/second-largest-digit-in-a-string/",
+   "neetcode_url": "https://neetcode.io/solutions/second-largest-digit-in-a-string"
+  },
+  {
+   "number": 1822,
+   "title": "Sign of the Product of an Array",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 64.6,
+   "leetcode_url": "https://leetcode.com/problems/sign-of-the-product-of-an-array/",
+   "neetcode_url": "https://neetcode.io/solutions/sign-of-the-product-of-an-array"
+  },
+  {
+   "number": 1823,
+   "title": "Find the Winner of the Circular Game",
+   "difficulty": "Medium",
+   "topic": "Matrix & Simulation",
+   "acceptance": 82.4,
+   "leetcode_url": "https://leetcode.com/problems/find-the-winner-of-the-circular-game/",
+   "neetcode_url": "https://neetcode.io/solutions/find-the-winner-of-the-circular-game"
+  },
+  {
+   "number": 1838,
+   "title": "Frequency of the Most Frequent Element",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 45.3,
+   "leetcode_url": "https://leetcode.com/problems/frequency-of-the-most-frequent-element/",
+   "neetcode_url": "https://neetcode.io/solutions/frequency-of-the-most-frequent-element"
+  },
+  {
+   "number": 1840,
+   "title": "Maximum Building Height",
+   "difficulty": "Hard",
+   "topic": "Greedy",
+   "acceptance": 66.9,
+   "leetcode_url": "https://leetcode.com/problems/maximum-building-height/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-building-height"
+  },
+  {
+   "number": 1871,
+   "title": "Jump Game VII",
+   "difficulty": "Medium",
+   "topic": "Greedy",
+   "acceptance": 35.7,
+   "leetcode_url": "https://leetcode.com/problems/jump-game-vii/",
+   "neetcode_url": "https://neetcode.io/solutions/jump-game-vii"
+  },
+  {
+   "number": 1901,
+   "title": "Find a Peak Element II",
+   "difficulty": "Medium",
+   "topic": "Binary Search",
+   "acceptance": 55.7,
+   "leetcode_url": "https://leetcode.com/problems/find-a-peak-element-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/find-a-peak-element-ii"
+  },
+  {
+   "number": 1922,
+   "title": "Count Good Numbers",
+   "difficulty": "Medium",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 58.2,
+   "leetcode_url": "https://leetcode.com/problems/count-good-numbers/",
+   "neetcode_url": "https://neetcode.io/solutions/count-good-numbers"
+  },
+  {
+   "number": 1929,
+   "title": "Concatenation of Array",
+   "difficulty": "Easy",
+   "topic": "Other / Specialized",
+   "acceptance": 90.0,
+   "leetcode_url": "https://leetcode.com/problems/concatenation-of-array/",
+   "neetcode_url": "https://neetcode.io/solutions/concatenation-of-array"
+  },
+  {
+   "number": 1934,
+   "title": "Confirmation Rate",
+   "difficulty": "Medium",
+   "topic": "SQL",
+   "acceptance": 63.0,
+   "leetcode_url": "https://leetcode.com/problems/confirmation-rate/",
+   "neetcode_url": "https://neetcode.io/solutions/confirmation-rate"
+  },
+  {
+   "number": 1967,
+   "title": "Number of Strings That Appear as Substrings in Word",
+   "difficulty": "Easy",
+   "topic": "String Processing",
+   "acceptance": 86.2,
+   "leetcode_url": "https://leetcode.com/problems/number-of-strings-that-appear-as-substrings-in-word/",
+   "neetcode_url": "https://neetcode.io/solutions/number-of-strings-that-appear-as-substrings-in-word"
+  },
+  {
+   "number": 1971,
+   "title": "Find if Path Exists in Graph",
+   "difficulty": "Easy",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 56.0,
+   "leetcode_url": "https://leetcode.com/problems/find-if-path-exists-in-graph/",
+   "neetcode_url": "https://neetcode.io/solutions/find-if-path-exists-in-graph"
+  },
+  {
+   "number": 1985,
+   "title": "Find the Kth Largest Integer in the Array",
+   "difficulty": "Medium",
+   "topic": "Heaps & Priority Queues",
+   "acceptance": 48.4,
+   "leetcode_url": "https://leetcode.com/problems/find-the-kth-largest-integer-in-the-array/",
+   "neetcode_url": "https://neetcode.io/solutions/find-the-kth-largest-integer-in-the-array"
+  },
+  {
+   "number": 2029,
+   "title": "Stone Game IX",
+   "difficulty": "Medium",
+   "topic": "Other / Specialized",
+   "acceptance": 57.5,
+   "leetcode_url": "https://leetcode.com/problems/stone-game-ix/",
+   "neetcode_url": "https://neetcode.io/solutions/stone-game-ix"
+  },
+  {
+   "number": 2035,
+   "title": "Partition Array Into Two Arrays to Minimize Sum Difference",
+   "difficulty": "Hard",
+   "topic": "Dynamic Programming",
+   "acceptance": 24.8,
+   "leetcode_url": "https://leetcode.com/problems/partition-array-into-two-arrays-to-minimize-sum-difference/",
+   "neetcode_url": "https://neetcode.io/solutions/partition-array-into-two-arrays-to-minimize-sum-difference"
+  },
+  {
+   "number": 2073,
+   "title": "Time Needed to Buy Tickets",
+   "difficulty": "Easy",
+   "topic": "Greedy",
+   "acceptance": 73.5,
+   "leetcode_url": "https://leetcode.com/problems/time-needed-to-buy-tickets/",
+   "neetcode_url": "https://neetcode.io/solutions/time-needed-to-buy-tickets"
+  },
+  {
+   "number": 2104,
+   "title": "Sum of Subarray Ranges",
+   "difficulty": "Medium",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 62.1,
+   "leetcode_url": "https://leetcode.com/problems/sum-of-subarray-ranges/",
+   "neetcode_url": "https://neetcode.io/solutions/sum-of-subarray-ranges"
+  },
+  {
+   "number": 2149,
+   "title": "Rearrange Array Elements by Sign",
+   "difficulty": "Medium",
+   "topic": "Two Pointers",
+   "acceptance": 84.9,
+   "leetcode_url": "https://leetcode.com/problems/rearrange-array-elements-by-sign/",
+   "neetcode_url": "https://neetcode.io/solutions/rearrange-array-elements-by-sign"
+  },
+  {
+   "number": 2235,
+   "title": "Add Two Integers",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 87.9,
+   "leetcode_url": "https://leetcode.com/problems/add-two-integers/",
+   "neetcode_url": "https://neetcode.io/solutions/add-two-integers"
+  },
+  {
+   "number": 2472,
+   "title": "Maximum Number of Non-overlapping Palindrome Substrings",
+   "difficulty": "Hard",
+   "topic": "Dynamic Programming",
+   "acceptance": 60.9,
+   "leetcode_url": "https://leetcode.com/problems/maximum-number-of-non-overlapping-palindrome-substrings/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-number-of-non-overlapping-palindrome-substrings"
+  },
+  {
+   "number": 2574,
+   "title": "Left and Right Sum Differences",
+   "difficulty": "Easy",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 89.7,
+   "leetcode_url": "https://leetcode.com/problems/left-and-right-sum-differences/",
+   "neetcode_url": "https://neetcode.io/solutions/left-and-right-sum-differences"
+  },
+  {
+   "number": 2667,
+   "title": "Create Hello World Function",
+   "difficulty": "Easy",
+   "topic": "Other / Specialized",
+   "acceptance": 81.9,
+   "leetcode_url": "https://leetcode.com/problems/create-hello-world-function/",
+   "neetcode_url": "https://neetcode.io/solutions/create-hello-world-function"
+  },
+  {
+   "number": 2696,
+   "title": "Minimum String Length After Removing Substrings",
+   "difficulty": "Easy",
+   "topic": "Stacks & Parentheses",
+   "acceptance": 76.9,
+   "leetcode_url": "https://leetcode.com/problems/minimum-string-length-after-removing-substrings/",
+   "neetcode_url": "https://neetcode.io/solutions/minimum-string-length-after-removing-substrings"
+  },
+  {
+   "number": 2833,
+   "title": "Furthest Point From Origin",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 76.9,
+   "leetcode_url": "https://leetcode.com/problems/furthest-point-from-origin/",
+   "neetcode_url": "https://neetcode.io/solutions/furthest-point-from-origin"
+  },
+  {
+   "number": 2948,
+   "title": "Make Lexicographically Smallest Array by Swapping Elements",
+   "difficulty": "Medium",
+   "topic": "Intervals & Sorting",
+   "acceptance": 66.5,
+   "leetcode_url": "https://leetcode.com/problems/make-lexicographically-smallest-array-by-swapping-elements/",
+   "neetcode_url": "https://neetcode.io/solutions/make-lexicographically-smallest-array-by-swapping-elements"
+  },
+  {
+   "number": 2965,
+   "title": "Find Missing and Repeated Values",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 83.0,
+   "leetcode_url": "https://leetcode.com/problems/find-missing-and-repeated-values/",
+   "neetcode_url": "https://neetcode.io/solutions/find-missing-and-repeated-values"
+  },
+  {
+   "number": 3020,
+   "title": "Find the Maximum Number of Elements in Subset",
+   "difficulty": "Medium",
+   "topic": "Arrays & Hashing",
+   "acceptance": 42.3,
+   "leetcode_url": "https://leetcode.com/problems/find-the-maximum-number-of-elements-in-subset/",
+   "neetcode_url": "https://neetcode.io/solutions/find-the-maximum-number-of-elements-in-subset"
+  },
+  {
+   "number": 3090,
+   "title": "Maximum Length Substring With Two Occurrences",
+   "difficulty": "Easy",
+   "topic": "Sliding Window",
+   "acceptance": 77.8,
+   "leetcode_url": "https://leetcode.com/problems/maximum-length-substring-with-two-occurrences/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-length-substring-with-two-occurrences"
+  },
+  {
+   "number": 3300,
+   "title": "Minimum Element After Replacement With Digit Sum",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 89.3,
+   "leetcode_url": "https://leetcode.com/problems/minimum-element-after-replacement-with-digit-sum/",
+   "neetcode_url": "https://neetcode.io/solutions/minimum-element-after-replacement-with-digit-sum"
+  },
+  {
+   "number": 3302,
+   "title": "Find the Lexicographically Smallest Valid Sequence",
+   "difficulty": "Medium",
+   "topic": "Backtracking",
+   "acceptance": 57.4,
+   "leetcode_url": "https://leetcode.com/problems/find-the-lexicographically-smallest-valid-sequence/",
+   "neetcode_url": "https://neetcode.io/solutions/find-the-lexicographically-smallest-valid-sequence"
+  },
+  {
+   "number": 3336,
+   "title": "Find the Number of Subsequences With Equal GCD",
+   "difficulty": "Hard",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 66.3,
+   "leetcode_url": "https://leetcode.com/problems/find-the-number-of-subsequences-with-equal-gcd/",
+   "neetcode_url": "https://neetcode.io/solutions/find-the-number-of-subsequences-with-equal-gcd"
+  },
+  {
+   "number": 3348,
+   "title": "Smallest Divisible Digit Product II",
+   "difficulty": "Hard",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 44.9,
+   "leetcode_url": "https://leetcode.com/problems/smallest-divisible-digit-product-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/smallest-divisible-digit-product-ii"
+  },
+  {
+   "number": 3471,
+   "title": "Find the Largest Almost Missing Integer",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 49.3,
+   "leetcode_url": "https://leetcode.com/problems/find-the-largest-almost-missing-integer/",
+   "neetcode_url": "https://neetcode.io/solutions/find-the-largest-almost-missing-integer"
+  },
+  {
+   "number": 3499,
+   "title": "Maximize Active Section with Trade I",
+   "difficulty": "Medium",
+   "topic": "Greedy",
+   "acceptance": 60.7,
+   "leetcode_url": "https://leetcode.com/problems/maximize-active-section-with-trade-i/",
+   "neetcode_url": "https://neetcode.io/solutions/maximize-active-section-with-trade-i"
+  },
+  {
+   "number": 3517,
+   "title": "Smallest Palindromic Rearrangement I",
+   "difficulty": "Medium",
+   "topic": "String Processing",
+   "acceptance": 74.3,
+   "leetcode_url": "https://leetcode.com/problems/smallest-palindromic-rearrangement-i/",
+   "neetcode_url": "https://neetcode.io/solutions/smallest-palindromic-rearrangement-i"
+  },
+  {
+   "number": 3518,
+   "title": "Smallest Palindromic Rearrangement II",
+   "difficulty": "Hard",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 43.9,
+   "leetcode_url": "https://leetcode.com/problems/smallest-palindromic-rearrangement-ii/",
+   "neetcode_url": "https://neetcode.io/solutions/smallest-palindromic-rearrangement-ii"
+  },
+  {
+   "number": 3536,
+   "title": "Maximum Product of Two Digits",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 75.3,
+   "leetcode_url": "https://leetcode.com/problems/maximum-product-of-two-digits/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-product-of-two-digits"
+  },
+  {
+   "number": 3689,
+   "title": "Maximum Total Subarray Value I",
+   "difficulty": "Medium",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 71.7,
+   "leetcode_url": "https://leetcode.com/problems/maximum-total-subarray-value-i/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-total-subarray-value-i"
+  },
+  {
+   "number": 3727,
+   "title": "Maximum Alternating Sum of Squares",
+   "difficulty": "Medium",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 75.8,
+   "leetcode_url": "https://leetcode.com/problems/maximum-alternating-sum-of-squares/",
+   "neetcode_url": "https://neetcode.io/solutions/maximum-alternating-sum-of-squares"
+  },
+  {
+   "number": 3731,
+   "title": "Find Missing Elements",
+   "difficulty": "Easy",
+   "topic": "Arrays & Hashing",
+   "acceptance": 88.2,
+   "leetcode_url": "https://leetcode.com/problems/find-missing-elements/",
+   "neetcode_url": "https://neetcode.io/solutions/find-missing-elements"
+  },
+  {
+   "number": 3737,
+   "title": "Count Subarrays With Majority Element I",
+   "difficulty": "Medium",
+   "topic": "Prefix Sum & Subarrays",
+   "acceptance": 75.2,
+   "leetcode_url": "https://leetcode.com/problems/count-subarrays-with-majority-element-i/",
+   "neetcode_url": "https://neetcode.io/solutions/count-subarrays-with-majority-element-i"
+  },
+  {
+   "number": 3754,
+   "title": "Concatenate Non-Zero Digits and Multiply by Sum I",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 65.9,
+   "leetcode_url": "https://leetcode.com/problems/concatenate-non-zero-digits-and-multiply-by-sum-i/",
+   "neetcode_url": "https://neetcode.io/solutions/concatenate-non-zero-digits-and-multiply-by-sum-i"
+  },
+  {
+   "number": 3870,
+   "title": "Count Commas in Range",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 78.1,
+   "leetcode_url": "https://leetcode.com/problems/count-commas-in-range/",
+   "neetcode_url": "https://neetcode.io/solutions/count-commas-in-range"
+  },
+  {
+   "number": 3875,
+   "title": "Construct Uniform Parity Array I",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 85.8,
+   "leetcode_url": "https://leetcode.com/problems/construct-uniform-parity-array-i/",
+   "neetcode_url": "https://neetcode.io/solutions/construct-uniform-parity-array-i"
+  },
+  {
+   "number": 3940,
+   "title": "Limit Occurrences in Sorted Array",
+   "difficulty": "Easy",
+   "topic": "Two Pointers",
+   "acceptance": 72.6,
+   "leetcode_url": "https://leetcode.com/problems/limit-occurrences-in-sorted-array/",
+   "neetcode_url": "https://neetcode.io/solutions/limit-occurrences-in-sorted-array"
+  },
+  {
+   "number": 3945,
+   "title": "Digit Frequency Score",
+   "difficulty": "Easy",
+   "topic": "Bit Manipulation & Math",
+   "acceptance": 90.6,
+   "leetcode_url": "https://leetcode.com/problems/digit-frequency-score/",
+   "neetcode_url": "https://neetcode.io/solutions/digit-frequency-score"
+  },
+  {
+   "number": 3960,
+   "title": "Frequency Balance Subarray",
+   "difficulty": "Medium",
+   "topic": "Sliding Window",
+   "acceptance": 29.4,
+   "leetcode_url": "https://leetcode.com/problems/frequency-balance-subarray/",
+   "neetcode_url": "https://neetcode.io/solutions/frequency-balance-subarray"
+  },
+  {
+   "number": 4003,
+   "title": "Minimum Cost Path with Alternating Directions III",
+   "difficulty": "Hard",
+   "topic": "Graphs & Grid BFS/DFS",
+   "acceptance": 61.4,
+   "leetcode_url": "https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-iii/",
+   "neetcode_url": "https://neetcode.io/solutions/minimum-cost-path-with-alternating-directions-iii"
+  }
+ ]
+}
