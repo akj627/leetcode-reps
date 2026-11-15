@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { api, fmtDate, fmtDays, previewDays, rankFor } from "./api.js";
+import { logout } from "./auth.js";
 
 const RATINGS = [
   { key: "again", label: "Again", hint: "Couldn't solve it" },
@@ -253,7 +254,23 @@ function AllView({ problems, company, window, openProblem }) {
   );
 }
 
+function CopyField({ value }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async (e) => {
+    try { await navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1500); }
+    catch { e.target.closest(".copyfield").querySelector("input").select(); }
+  };
+  return (
+    <div className="copyfield">
+      <input id="feed-url" readOnly value={value} onFocus={(e) => e.target.select()} aria-label="Calendar feed link" />
+      <button className="btn ghost" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+    </div>
+  );
+}
+
 function UpcomingView({ problems }) {
+  const [feed, setFeed] = useState(null);
+  useEffect(() => { api.settings().then((s) => setFeed(s.calendar_feed_url)).catch(() => {}); }, []);
   const groups = useMemo(() => {
     const soon = problems.filter((p) => p.due_date).sort((a, b) => a.due_date.localeCompare(b.due_date) || a.id - b.id);
     const g = new Map();
@@ -267,12 +284,23 @@ function UpcomingView({ problems }) {
 
   return (
     <div className="stack">
+      {feed && (
+        <section className="calbox">
+          <div>
+            <h2>Subscribe in Google Calendar</h2>
+            <p className="hint">Google Calendar → <b>Other calendars +</b> → <b>From URL</b> → paste this link. Your redos then
+              appear on their own and update as you rate problems. Google refreshes subscribed calendars every few hours,
+              so changes can take up to a day to show. Treat the link like a password: anyone with it can see your schedule.</p>
+            <CopyField value={feed} />
+          </div>
+        </section>
+      )}
       <section className="calbox">
         <div>
-          <h2>Put your schedule in Google Calendar</h2>
+          <h2>{feed ? "Or add a one-time copy" : "Put your schedule in Google Calendar"}</h2>
           <p className="hint">Each review has an Add button that opens a prefilled Google Calendar event with the LeetCode and NeetCode links. To add everything due in the next 30 days at once, download the file and import it in Google Calendar (Settings → Import &amp; export).</p>
         </div>
-        <a className="btn" href="/api/calendar.ics">Download next 30 days (.ics)</a>
+        <a className="btn" href={feed || "/api/calendar.ics"}>Download next 30 days (.ics)</a>
       </section>
       {groups.length === 0 && <p className="empty">Nothing scheduled yet. Rate a problem on the Today tab to start.</p>}
       {groups.map(([day, list]) => (
@@ -443,7 +471,7 @@ function AddProblemModal({ problems, companies, defaultCompany, defaultWindow, o
 }
 
 // ---------------- app ----------------
-export default function App() {
+export default function App({ auth = { enabled: false } }) {
   const [problems, setProblems] = useState([]);
   const [companies, setCompanies] = useState([]);
   const [stats, setStats] = useState(null);
@@ -503,6 +531,9 @@ export default function App() {
         </div>
         <div className="scope">
           <button className="btn addbtn" onClick={() => setAdding(true)}>+ Add problem</button>
+          {auth.enabled && (
+            <button className="btn ghost addbtn" onClick={logout} title={auth.email}>Sign out</button>
+          )}
           <label>Company
             <select value={company} onChange={(e) => setCompany(e.target.value)}>
               <option value="">All companies</option>

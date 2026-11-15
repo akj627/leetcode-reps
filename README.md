@@ -4,7 +4,7 @@ Spaced-repetition practice for company-tagged LeetCode lists. Solve a problem, r
 (Again / Hard / Good / Easy), and the app schedules when you redo it. Reminders come
 from Google Calendar events, a daily desktop notification, and the app's Today screen.
 
-- **Backend:** Python, FastAPI, SQLModel, SQLite (Postgres on AWS)
+- **Backend:** Python, FastAPI, SQLModel; SQLite on your Mac, DynamoDB on AWS
 - **Frontend:** React + Vite
 - **Question lists:** JSON files in `backend/seed/`, re-synced on every start
 
@@ -92,17 +92,52 @@ Again drops it to 1 day, Hard keeps the step, Good moves one step up, Easy moves
 The rating buttons show the resulting interval before you click. The logic is in
 `backend/app/scheduler.py`.
 
-## Deploy to AWS (later)
+## Deploy to AWS
 
-The `Dockerfile` builds the UI and API into one image that listens on port 8000.
+Serverless, so it costs close to nothing at one person's usage. The local app keeps
+working exactly as before; the AWS copy has its own data.
 
-1. Push the image to ECR and run it on **App Runner** (simplest) or ECS Fargate.
-2. Use **RDS Postgres** for storage: set
-   `DATABASE_URL=postgresql+psycopg://user:pass@host:5432/reps` and add `psycopg[binary]`
-   to `requirements.txt`. Without it, mount a volume at `/data` for SQLite.
-3. Put it behind auth (an App Runner custom domain with Cognito, or an ALB with OIDC),
-   because the app has no login of its own.
-4. For reminders when your laptop is off: an **EventBridge Scheduler** rule runs
-   `python -m app.remind` daily. Swap its `notify()` for **SES** email, or have Google
-   Calendar subscribe to `https://<your-domain>/api/calendar.ics`, which works once
-   the app is publicly reachable.
+```
+Browser ─▶ API Gateway ─┬─ /api/*   Cognito login checked ─┐
+                        ├─ /feed/*  secret calendar link   ├─▶ Lambda (FastAPI) ─▶ DynamoDB
+                        └─ the web page                    ┘
+EventBridge Scheduler (daily) ─▶ Lambda (remind) ─▶ SNS ─▶ email
+```
+
+**You need:** an AWS account with the CLI logged in (`aws configure`), Terraform
+(`brew tap hashicorp/tap && brew install hashicorp/tap/terraform`), Node and Python 3.
+
+```bash
+OWNER_EMAIL=you@example.com bash scripts/deploy-aws.sh   # first time
+bash scripts/deploy-aws.sh                               # every update after that
+```
+
+The script builds the UI, packages the Lambda code for arm64, shows you Terraform's
+plan (type `yes`), then copies your question lists and your progress from
+`backend/data/reps.db` into DynamoDB. That copy happens on the first deploy only.
+
+After the first deploy:
+1. **Sign in:** Cognito emails you a temporary password. Open the printed URL, sign in,
+   and choose a new password.
+2. **Confirm reminders:** AWS emails "Subscription Confirmation". Click Confirm, or the
+   daily email won't arrive.
+3. **Google Calendar:** in the app's Schedule tab, copy the subscription link, then in
+   Google Calendar choose **Other calendars + → From URL**. Treat the link like a
+   password.
+
+**Settings** live in `infra/terraform.tfvars`: `timezone` (default America/New_York) and
+`reminder_time` (default 08:00). Change them, then run the deploy script again.
+
+**Question lists on AWS:** **+ Add problem** in the cloud app saves to DynamoDB, not to
+the JSON files. To push edited JSON files to AWS:
+`cd backend && .venv/bin/python -m app.cloud_admin import-seed --table leetcode-reps`.
+That replaces each company's lists in the cloud with the ones in `seed/`; progress is untouched.
+
+**Logs:** `aws logs tail /aws/lambda/leetcode-reps-api --follow`
+
+**Remove it all:** `bash scripts/destroy-aws.sh` (asks you to type `delete`; this also
+deletes the cloud progress).
+
+**Cost:** expect $0–1 a month. Lambda, API Gateway, DynamoDB on-demand, Cognito (under
+10,000 users) and SNS email are all billed per use. API Gateway is capped at 10 requests
+a second, so a leaked URL can't run up a bill.

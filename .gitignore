@@ -4,3 +4,8 @@ __pycache__/
 .pytest_cache/
 backend/data/
 frontend/dist/
+infra/.build/
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/terraform.tfvars

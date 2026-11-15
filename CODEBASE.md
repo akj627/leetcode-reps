@@ -35,10 +35,12 @@ It never overwrites progress columns, so you can edit JSON freely.
 
 1. `backend/app/scheduler.py`: the core rule, about 40 lines with no dependencies.
 2. `backend/app/models.py`: the three database tables.
-3. `backend/app/sync.py`: how JSON becomes database rows, and how rows get written back.
-4. `backend/app/main.py`: every API route.
-5. `frontend/src/api.js` and then `frontend/src/App.jsx`: the UI.
-6. `backend/tests/test_app.py`: executable examples of everything above.
+3. `backend/app/store.py`: the one interface all reads and writes go through, with SQLite and DynamoDB versions.
+4. `backend/app/sync.py`: how JSON becomes stored rows, and how rows get written back.
+5. `backend/app/main.py`: every API route.
+6. `frontend/src/api.js` and then `frontend/src/App.jsx`: the UI.
+7. `backend/tests/test_app.py`: executable examples of everything above.
+8. For AWS: `infra/main.tf`, `backend/app/lambda_handler.py`, `frontend/src/auth.js`.
 
 ## Backend, file by file
 
@@ -81,16 +83,47 @@ and a typed object (a C# entity class plus its DTO).
 - **`AttemptIn`, `ProblemIn`**: request bodies only (no `table=True`), the same
   idea as request DTOs.
 
-### `db.py`: connection and startup
+### `store.py`: one interface, two databases
 
-- `DATABASE_URL` defaults to `sqlite:///backend/data/reps.db`. Setting it to a
-  Postgres URL is all it takes to switch databases.
-- `init_db()` creates any missing tables (`SQLModel.metadata.create_all`), then
-  calls `sync_all()` to load the JSON. It runs once at startup through
-  FastAPI's `lifespan` hook in `main.py`.
-- `get_session()` is a FastAPI *dependency*: each request gets its own database
-  session, closed when the request ends (similar to a scoped `DbContext` in
-  ASP.NET).
+Every read and write goes through a `Store`: `all_problems`, `get_problem`,
+`save_problem`, `all_ranks`, `replace_company`, `add_attempt`, `attempts_for`,
+`count_attempts_on`. There are two implementations:
+
+- **`SqlStore`** wraps a SQLModel session. Used on your Mac.
+- **`DynamoStore`** talks to one DynamoDB table. Used on AWS.
+
+This is the repository pattern, like an `IRepository` with two classes behind it in
+C#. Routes never know which one they have, which is why the test suite can run every
+API test against both (see Tests below).
+
+The DynamoDB version uses a **single-table design**: one table, with items told apart
+by their keys, so every read the app makes is one Query on one key:
+
+| PK | SK | Item |
+|---|---|---|
+| `PROBLEM` | `000001` | One problem: catalog and progress |
+| `RANK` | `Meta#3m#000001` | One row of one company list |
+| `ATTEMPT#1` | `2026-11-12#1731400000000` | One rating of problem #1 |
+| `DAY` | `2026-11-12` | How many ratings that day (an atomic `ADD` counter) |
+
+Two DynamoDB details worth knowing: numbers come back as `Decimal`, never `float`,
+so `_num()` converts them, and dates are stored as ISO strings.
+
+### `clock.py`: what day it is
+`today()` is a FastAPI dependency so tests can freeze it. On AWS, Lambda's clock is UTC,
+so `APP_TIMEZONE=America/New_York` keeps 9 PM in New Jersey from counting as tomorrow.
+
+### `db.py`: configuration and startup
+
+- `DATABASE_URL` defaults to `sqlite:///backend/data/reps.db`.
+- `init_db()` (local only) creates missing tables, then calls `sync_all()` to load the
+  JSON. It runs at startup through FastAPI's `lifespan` hook in `main.py`.
+- `STORAGE` (`sqlite` or `dynamodb`) picks the store. `get_engine()` creates the SQL
+  engine only on first use, so AWS never touches SQLite or the disk.
+- `get_store()` is a FastAPI *dependency*: each request gets its own Store, closed when
+  the request ends (similar to a scoped `DbContext` in ASP.NET).
+- `SEED_WRITEBACK` is true locally, so **+ Add problem** also writes the JSON files. On
+  AWS the code folder is read-only, so additions stay in DynamoDB.
 
 ### `sync.py`: JSON in and out
 
@@ -99,15 +132,15 @@ Reading (on every start):
   existing ones. It never touches the progress columns. The NeetCode link
   defaults to `neetcode.io/solutions/<slug>` unless the JSON says otherwise
   (`null` hides it).
-- `load_company()` deletes that company's `CompanyRank` rows and re-inserts them
-  from the JSON lists, where list position = rank. It validates as it goes:
-  duplicate numbers and unknown problems are rejected with a clear message.
+- `load_company()` checks every list first (duplicate numbers and unknown problems are
+  rejected with a clear message), and only then replaces that company's rows. Checking
+  before writing matters on DynamoDB, which has no rollback.
 - `sync_all()` runs both over `problems.json` and every file in `companies/`.
 
 Writing (used by **+ Add problem**):
 - `save_problem_to_catalog()` adds a problem to `problems.json`, keeping it sorted.
-- `add_to_company_list()` inserts a number into one list at a rank, or moves it
-  there if it's already on the list.
+- `insert_into_list()` puts a number on a list at a rank, or moves it there if it's
+  already on it. `add_to_company_list()` does the same to a company's JSON file.
 - `company_file()` finds the right file by its `"company"` field, so "Meta"
   finds `meta.json` whatever the file is named.
 - `_write_json()` writes to a temp file and renames it, so a crash can't leave
@@ -139,7 +172,10 @@ Routes:
 | `POST /api/problems/{id}/reset` | Clears the schedule; history stays |
 | `POST /api/companies` | Load a whole company file at once |
 | `GET /api/calendar.ics?days=30` | Calendar file for Google Calendar import |
-| `GET /api/health` | Returns `ok` |
+| `GET /api/settings` | The calendar feed link (only set on AWS) |
+| `GET /api/health` | Returns `ok` (no login needed on AWS) |
+| `GET /config.json` | Tells the page whether to sign in, and where (no login) |
+| `GET /feed/{secret}.ics` | Google Calendar subscription; the secret in the link is the password |
 | `GET /*` | Serves the built React app from `frontend/dist` |
 
 The interactive API docs at http://localhost:8000/docs come free from FastAPI.
@@ -169,6 +205,14 @@ with `launchd`, macOS's built-in scheduler, to run daily.
 A thin `fetch` wrapper: one function per backend route, plus helpers such as
 `previewDays` (the scheduler copy), `fmtDate`, and `rankFor` (which rank to show
 for the selected company and list).
+
+### `auth.js`
+Sign-in with Cognito, written by hand rather than with AWS's Amplify library so every
+step is visible. Locally `/config.json` returns `{"auth": null}` and none of it runs.
+On AWS it does the OAuth 2.0 authorization-code flow with PKCE: send you to Cognito's
+sign-in page, get a `?code=` back, trade it for tokens, and attach
+`Authorization: Bearer <token>` to every `/api` call. The comments at the top of the
+file walk through each step.
 
 ### `App.jsx`
 One file, split into components. In order:
@@ -211,13 +255,19 @@ list appears without a refresh.
 
 ## Tests
 
-`backend/tests/test_app.py` runs the real app against an in-memory SQLite
-database and a temporary copy of the seed folder, so your data is never touched.
-The `client` fixture also freezes "today", which lets a test rate a problem, jump
-a day ahead, and check it's due.
+`backend/tests/test_app.py` runs the real app against a temporary copy of the seed
+folder, so your data is never touched. Its `client` fixture is parametrized: **every
+test runs twice**, once on in-memory SQLite and once on DynamoDB faked by
+[moto](https://github.com/getmoto/moto). If both pass, the two stores behave the same.
+The fixture also freezes "today", which lets a test rate a problem, jump a day ahead,
+and check it's due.
+
+`backend/tests/test_aws.py` covers the AWS-only pieces: a real API Gateway event
+pushed through the Lambda handler, the reminder email, and the one-time copy of your
+local progress to DynamoDB.
 
 ```bash
-cd backend && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest -q
+cd backend && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest -q   # 28 tests
 ```
 
 ## Where to make common changes
@@ -231,16 +281,43 @@ cd backend && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest 
 | Add a field to problems | `Problem` in `models.py`, `upsert_problems` in `sync.py`, then the UI. SQLite won't add a column to an existing table, so either add it by hand or recreate `reps.db` |
 | Add an API route | A function with `@app.get/post` in `main.py`, plus a line in `api.js` |
 
-## What the AWS version will change
+## The AWS version
 
-The planned serverless version (Terraform, Cognito, Google Calendar
-subscription) keeps the scheduler, the routes and the UI. What changes:
+Same scheduler, routes and UI. These files make it run on AWS:
 
-- **Storage:** Lambda has no lasting disk, so SQLite gives way to DynamoDB in the
-  cloud, behind the same functions the routes call. Locally, SQLite stays the default.
-- **Login:** Cognito signs you in, and API Gateway checks the token before
-  any `/api` call reaches the code.
-- **Calendar feed:** Google Calendar can't log in to Cognito, so the feed URL
-  carries a long secret token instead. Treat that URL like a password.
-- **Reminders:** an EventBridge schedule runs the reminder daily in the cloud and
-  emails you through SES, with no Mac involved.
+| File | Role |
+|---|---|
+| `infra/main.tf` | Every AWS resource, with comments. Start here |
+| `infra/iam.tf` | Permissions: each function can do exactly what its code does |
+| `infra/variables.tf`, `outputs.tf` | Settings in (your email, time zone, reminder time) and results out (the URL) |
+| `backend/app/lambda_handler.py` | Lambda entry points. Mangum turns API Gateway's event into a normal FastAPI request |
+| `backend/app/remind_cloud.py` | The daily reminder: finds what's due and publishes one SNS message, which SNS emails to you |
+| `backend/app/cloud_admin.py` | Run from your Mac: first-time data load (`bootstrap`), pushing edited JSON (`import-seed`), `status` |
+| `frontend/src/auth.js` | Cognito sign-in in the browser |
+| `scripts/deploy-aws.sh`, `destroy-aws.sh` | Build, package, `terraform apply`, load data, smoke test; and tear-down |
+
+### A request on AWS, end to end
+1. The browser loads the page from API Gateway's `$default` route (no login), then fetches
+   `/config.json`. It sees Cognito settings, so `auth.js` sends you to Cognito to sign in.
+2. Back with a token, the page calls `GET /api/problems` with `Authorization: Bearer …`.
+3. API Gateway's **JWT authorizer** checks the token's signature, expiry, issuer and
+   client id. A bad token gets a 401 here, and Lambda never runs (and is never billed).
+4. Lambda starts (a *cold start* of about a second if it's been idle), and Mangum hands the
+   request to FastAPI. `get_store()` sees `STORAGE=dynamodb` and returns a `DynamoStore`.
+5. The route runs exactly as it does locally, reading DynamoDB with one Query per item type.
+
+### Why the calendar feed has no login
+Google Calendar fetches subscribed calendars from Google's servers every few hours, and
+it can't sign in to Cognito. So `/feed/<40-character secret>.ics` skips the authorizer,
+and the secret in the link is the password. The check runs before the database is
+touched and uses `hmac.compare_digest`, which takes the same time however many
+characters match. If the link leaks, change it with
+`terraform -chdir=infra apply -replace=random_password.calendar_token`.
+
+### Things that behave differently on AWS
+- **Add problem** saves to DynamoDB only; the JSON files on your Mac don't change.
+- **Data loading** doesn't happen on every start. `cloud_admin bootstrap` loads it once;
+  `import-seed` pushes later JSON edits.
+- **Reminders** come by email (SNS) instead of a macOS notification.
+- **Backups:** point-in-time recovery is on, so the table can be restored to any second
+  in the last 35 days. Deletion protection is on too; `destroy-aws.sh` turns it off first.

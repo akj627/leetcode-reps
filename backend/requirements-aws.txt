@@ -1,0 +1,2 @@
+# Only needed to talk to AWS (cloud_admin, tests). Lambda already has boto3.
+boto3>=1.34

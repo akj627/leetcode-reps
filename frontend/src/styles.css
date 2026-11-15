@@ -165,3 +165,7 @@ legend { font-weight: 600; padding: 0 6px; font-size: 13px; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 input:disabled { opacity: .55; }
+
+/* calendar feed */
+.copyfield { display: flex; gap: 8px; margin-top: 10px; }
+.copyfield input { flex: 1 1 auto; font: 12px var(--f-mono); min-width: 0; }

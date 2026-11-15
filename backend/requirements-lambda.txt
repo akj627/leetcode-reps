@@ -1,0 +1,5 @@
+# What the Lambda zip contains (boto3 is already on Lambda)
+fastapi>=0.115
+sqlmodel>=0.0.22
+mangum>=0.19
+tzdata>=2024.1

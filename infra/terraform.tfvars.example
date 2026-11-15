@@ -1,0 +1,5 @@
+# Copy to terraform.tfvars (scripts/deploy-aws.sh does this for you on the first run).
+owner_email   = "you@example.com"
+region        = "us-east-1"
+timezone      = "America/New_York"
+reminder_time = "08:00"

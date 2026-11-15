@@ -10,20 +10,19 @@ import platform
 import subprocess
 import sys
 import webbrowser
-from datetime import date
+from typing import List
 
-from sqlmodel import Session, SQLModel, select
-
-from .db import engine
+from .clock import today
+from .db import open_store
 from .models import Problem
 
 APP_URL = "http://localhost:8000"
 
 
-def due_problems() -> list[Problem]:
-    SQLModel.metadata.create_all(engine)
-    with Session(engine) as s:
-        return s.exec(select(Problem).where(Problem.due_date <= date.today())).all()
+def due_problems() -> List[Problem]:
+    t = today()
+    return sorted((p for p in open_store().all_problems() if p.due_date and p.due_date <= t),
+                  key=lambda p: (p.due_date, p.id))
 
 
 def notify(title: str, body: str) -> None:

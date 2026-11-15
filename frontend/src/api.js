@@ -1,8 +1,14 @@
+import { authHeaders, onUnauthorized } from "./auth.js";
+
 async function req(path, opts = {}) {
   const res = await fetch(`/api${path}`, {
-    headers: { "Content-Type": "application/json" },
     ...opts,
+    headers: { "Content-Type": "application/json", ...(await authHeaders()) },
   });
+  if (res.status === 401) {
+    await onUnauthorized();
+    throw new Error("Your sign-in expired. Signing you in again…");
+  }
   if (!res.ok) {
     let msg = `${res.status} ${res.statusText}`;
     try { msg = (await res.json()).detail || msg; } catch {}
@@ -22,6 +28,7 @@ export const api = {
   reset: (id) => req(`/problems/${id}/reset`, { method: "POST" }),
   addCompany: (data) => req("/companies", { method: "POST", body: JSON.stringify(data) }),
   addProblem: (data) => req("/problems", { method: "POST", body: JSON.stringify(data) }),
+  settings: () => req("/settings"),
 };
 
 // Mirrors backend/app/scheduler.py so buttons can preview the next interval.

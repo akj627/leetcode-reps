@@ -14,17 +14,16 @@ Company file:
      "lists": {"3m": [1, 15, 20], "6m": [1, 20, 146, 15]},   # problem numbers, rank 1 first
      "problems": [ ...optional extra problem entries not yet in problems.json... ]}
 
-sync_all() runs on every start. It updates problem details and replaces each
+sync_all() runs on every local start (and via cloud_admin on AWS). It updates problem details and replaces each
 company's lists, and never touches review progress or attempt history.
 """
 import json
 import re
 from pathlib import Path
-from typing import Optional
+from typing import Dict, List, Optional
 
-from sqlmodel import Session, delete, select
-
-from .models import CompanyRank, Problem
+from .models import Problem
+from .store import Store
 
 DIFFICULTIES = {"easy": "Easy", "medium": "Medium", "hard": "Hard"}
 
@@ -34,65 +33,89 @@ def slugify(title: str) -> str:
     return re.sub(r"-+", "-", re.sub(r"\s+", "-", s))
 
 
-def upsert_problems(session: Session, entries: list[dict]) -> int:
+def _catalog_fields(e: dict) -> dict:
+    """Validate one problem entry from JSON and return its catalog fields."""
+    n = int(e["number"])
+    diff = DIFFICULTIES.get(str(e.get("difficulty", "")).lower())
+    if not e.get("title") or not diff:
+        raise ValueError(f"Problem #{n} needs a title and a difficulty of Easy, Medium or Hard")
+    slug = e.get("slug") or slugify(e["title"])
+    return dict(
+        title=e["title"], slug=slug, difficulty=diff,
+        topic=e.get("topic") or "Uncategorized",
+        acceptance=e.get("acceptance"),
+        leetcode_url=e.get("leetcode_url") or f"https://leetcode.com/problems/{slug}/",
+        neetcode_url=e.get("neetcode_url", f"https://neetcode.io/solutions/{slug}"),
+    )
+
+
+def upsert_problems(store: Store, entries: List[dict]) -> int:
+    """Insert new problems; update catalog fields of existing ones. Progress is never touched.
+    Every entry is validated before anything is written."""
+    prepared = [(int(e["number"]), _catalog_fields(e)) for e in entries]
+    if not prepared:
+        return 0
+    existing = {p.id: p for p in store.all_problems()}
     added = 0
-    for e in entries:
-        n = int(e["number"])
-        diff = DIFFICULTIES.get(str(e.get("difficulty", "")).lower())
-        if not e.get("title") or not diff:
-            raise ValueError(f"Problem #{n} needs a title and a difficulty of Easy, Medium or Hard")
-        slug = e.get("slug") or slugify(e["title"])
-        fields = dict(
-            title=e["title"], slug=slug, difficulty=diff,
-            topic=e.get("topic") or "Uncategorized",
-            acceptance=e.get("acceptance"),
-            leetcode_url=e.get("leetcode_url") or f"https://leetcode.com/problems/{slug}/",
-            neetcode_url=e.get("neetcode_url", f"https://neetcode.io/solutions/{slug}"),
-        )
-        p = session.get(Problem, n)
-        if p:
+    for n, fields in prepared:
+        p = existing.get(n)
+        if p is None:
+            p, added = Problem(id=n), added + 1
+        changed = any(getattr(p, k, None) != v for k, v in fields.items())
+        if changed:
             for k, v in fields.items():
                 setattr(p, k, v)
-        else:
-            p = Problem(id=n, **fields)
-            added += 1
-        session.add(p)
-    session.flush()
+            store.save_problem(p)
     return added
 
 
-def load_company(session: Session, data: dict) -> dict:
+def load_company(store: Store, data: dict) -> dict:
+    """Replace one company's lists. Validates every list before writing anything."""
     company = (data.get("company") or "").strip()
     if not company:
         raise ValueError("The company file needs a \"company\" name")
-    added = upsert_problems(session, data.get("problems", []))
     lists = data.get("lists") or {}
     if not lists:
         raise ValueError(f"{company} has no lists")
-    session.exec(delete(CompanyRank).where(CompanyRank.company == company))
+    extra = data.get("problems", [])
+    for e in extra:
+        _catalog_fields(e)
+    known = {p.id for p in store.all_problems()} | {int(e["number"]) for e in extra}
+    clean: Dict[str, List[int]] = {}
     for window, numbers in lists.items():
-        seen = set()
-        for rank, n in enumerate(numbers, start=1):
+        seen = []
+        for n in numbers:
             n = int(n)
             if n in seen:
                 raise ValueError(f"{company} {window}: #{n} appears twice")
-            seen.add(n)
-            if not session.get(Problem, n):
+            if n not in known:
                 raise ValueError(f"{company} {window}: #{n} is not in problems.json or this file's \"problems\"")
-            session.add(CompanyRank(company=company, window=window, rank=rank, problem_id=n))
-    session.flush()
+            seen.append(n)
+        clean[window] = seen
+    added = upsert_problems(store, extra)
+    store.replace_company(company, clean)
     return {"company": company, "added_problems": added,
-            "lists": {w: len(v) for w, v in lists.items()}}
+            "lists": {w: len(v) for w, v in clean.items()}}
 
 
-def sync_all(session: Session, seed_dir: Path) -> list[dict]:
+def sync_all(store: Store, seed_dir: Path) -> List[dict]:
+    """Load problems.json and every companies/*.json into the store."""
     catalog = json.loads((seed_dir / "problems.json").read_text(encoding="utf-8"))
-    upsert_problems(session, catalog["problems"])
+    upsert_problems(store, catalog["problems"])
     results = []
     for f in sorted((seed_dir / "companies").glob("*.json")):
-        results.append(load_company(session, json.loads(f.read_text(encoding="utf-8"))))
-    session.commit()
+        results.append(load_company(store, json.loads(f.read_text(encoding="utf-8"))))
+    store.commit()
     return results
+
+
+def insert_into_list(lists: Dict[str, List[int]], window: str, number: int,
+                     rank: Optional[int] = None) -> Dict[str, List[int]]:
+    """Put `number` on lists[window] at `rank` (1 = top) or at the end; moves it if already there."""
+    lst = [int(x) for x in lists.get(window, []) if int(x) != number]
+    pos = len(lst) if not rank or rank > len(lst) else max(rank, 1) - 1
+    lst.insert(pos, number)
+    return {**lists, window: lst}
 
 
 # ---------- writing back to the JSON files (used by "Add problem") ----------
@@ -134,9 +157,6 @@ def add_to_company_list(seed_dir: Path, company: str, window: str, number: int,
     If it is already on that list it moves. Returns the updated company data."""
     path = company_file(seed_dir, company)
     data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"company": company, "lists": {}}
-    lst = [int(x) for x in data.setdefault("lists", {}).get(window, []) if int(x) != number]
-    pos = len(lst) if not rank or rank > len(lst) else max(rank, 1) - 1
-    lst.insert(pos, number)
-    data["lists"][window] = lst
+    data["lists"] = insert_into_list(data.get("lists") or {}, window, number, rank)
     _write_json(path, data)
     return data
