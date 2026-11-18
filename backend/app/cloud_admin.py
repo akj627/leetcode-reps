@@ -8,7 +8,7 @@
         - data from the single-user version: move it to your Cognito account
 
     python -m app.cloud_admin add-user --user-pool P --email friend@x.com
-        Invite someone. Cognito emails them a temporary password.
+        Invite someone. They sign in with the Google account for that email.
 
     python -m app.cloud_admin import-seed --table T
         After editing the JSON files: updates titles/links and REPLACES each
@@ -41,8 +41,11 @@ def cognito_user_id(user_pool: str, email: str) -> str:
 
 
 def add_user(user_pool: str, email: str) -> None:
+    """Invite: create a password-less account for this email. When they sign in with
+    Google, cognito_triggers.pre_sign_up finds it and links their Google login to it."""
+    email = email.strip().lower()
     _cognito().admin_create_user(
-        UserPoolId=user_pool, Username=email, DesiredDeliveryMediums=["EMAIL"],
+        UserPoolId=user_pool, Username=email, MessageAction="SUPPRESS",  # no password email: Google only
         UserAttributes=[{"Name": "email", "Value": email}, {"Name": "email_verified", "Value": "true"}])
 
 
@@ -119,7 +122,7 @@ def main(argv=None) -> int:
         if not (args.user_pool and args.email):
             ap.error("add-user needs --user-pool and --email")
         add_user(args.user_pool, args.email)
-        print(f"Invited {args.email}. Cognito has emailed them a temporary password.")
+        print(f"Invited {args.email}. They sign in with the Google account for that email.")
         return 0
 
     if not args.table:

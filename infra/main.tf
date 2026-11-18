@@ -8,8 +8,11 @@
 #   EventBridge Scheduler (daily) ─▶ Lambda "remind" ─▶ SNS topic ─▶ each user's email
 #
 # Several people can use it: question lists are shared, progress is per Cognito user.
-# Invite someone with scripts/aws-add-user.sh; they turn on their own reminder email
-# in the app (that creates their SNS subscription, filtered to their messages only).
+# Sign-in is "Sign in with Google" only, and invite-only: scripts/aws-add-user.sh
+# creates a password-less account, and the sign-in check (Lambda "signin-check")
+# links a person's Google login to it, or turns them away if there's none.
+# Each person turns on their own reminder email in the app (that creates their SNS
+# subscription, filtered to their messages only).
 #
 # Nothing runs while idle; every piece bills per use.
 
@@ -89,6 +92,7 @@ resource "aws_lambda_function" "api" {
       REMINDER_TOPIC_ARN = aws_sns_topic.reminders.arn # the app subscribes each user who turns reminders on
       COGNITO_DOMAIN     = local.cognito_domain
       COGNITO_CLIENT_ID  = aws_cognito_user_pool_client.web.id
+      COGNITO_PROVIDER   = aws_cognito_identity_provider.google.provider_name # skip Cognito's page, go straight to Google
       FRONTEND_DIST      = "/var/task/frontend_dist"
     }
   }
@@ -199,10 +203,14 @@ resource "aws_cognito_user_pool" "users" {
   username_attributes      = ["email"]
   auto_verified_attributes = ["email"]
 
+  lambda_config { # runs on someone's first Google sign-in: invited? then link, else refuse
+    pre_sign_up = aws_lambda_function.signin_check.arn
+  }
+
   admin_create_user_config {
     allow_admin_create_user_only = true # no public sign-up: you invite people (scripts/aws-add-user.sh)
 
-    invite_message_template {
+    invite_message_template { # unused now: invites are created silently (Google sign-in only)
       email_subject = "Your LeetCode Reps sign-in"
       email_message = "Sign in at ${local.app_url} with username {username} and temporary password {####}. You'll choose a new password the first time."
       sms_message   = "LeetCode Reps: username {username}, temporary password {####}"
@@ -231,6 +239,33 @@ resource "aws_cognito_user_pool_domain" "auth" { # hosts Cognito's sign-in page
   user_pool_id = aws_cognito_user_pool.users.id
 }
 
+# "Sign in with Google". The client id and secret come from the OAuth client you create
+# in Google Cloud Console (README: "Setting up Google sign-in").
+resource "aws_cognito_identity_provider" "google" {
+  user_pool_id  = aws_cognito_user_pool.users.id
+  provider_name = "Google"
+  provider_type = "Google"
+
+  provider_details = {
+    client_id        = var.google_client_id
+    client_secret    = var.google_client_secret
+    authorize_scopes = "openid email profile"
+    # AWS fills in the rest itself; listing them keeps every plan from showing a change
+    attributes_url                = "https://people.googleapis.com/v1/people/me?personFields="
+    attributes_url_add_attributes = "true"
+    authorize_url                 = "https://accounts.google.com/o/oauth2/v2/auth"
+    oidc_issuer                   = "https://accounts.google.com"
+    token_request_method          = "POST"
+    token_url                     = "https://www.googleapis.com/oauth2/v4/token"
+  }
+
+  attribute_mapping = { # Google's fields -> Cognito's
+    email          = "email"
+    email_verified = "email_verified"
+    username       = "sub"
+  }
+}
+
 resource "aws_cognito_user_pool_client" "web" {
   name                                 = "web"
   user_pool_id                         = aws_cognito_user_pool.users.id
@@ -238,10 +273,10 @@ resource "aws_cognito_user_pool_client" "web" {
   allowed_oauth_flows_user_pool_client = true
   allowed_oauth_flows                  = ["code"]
   allowed_oauth_scopes                 = ["openid", "email"]
-  supported_identity_providers         = ["COGNITO"]
+  supported_identity_providers         = [aws_cognito_identity_provider.google.provider_name] # Google only, no passwords
   callback_urls                        = ["${local.app_url}/"]
   logout_urls                          = ["${local.app_url}/"]
-  explicit_auth_flows                  = ["ALLOW_REFRESH_TOKEN_AUTH", "ALLOW_USER_SRP_AUTH"]
+  explicit_auth_flows                  = ["ALLOW_REFRESH_TOKEN_AUTH"]
   prevent_user_existence_errors        = "ENABLED"
 
   access_token_validity  = 1
@@ -254,7 +289,7 @@ resource "aws_cognito_user_pool_client" "web" {
   }
 }
 
-resource "aws_cognito_user" "owner" { # you; Cognito emails you a temporary password. Others: aws-add-user.sh
+resource "aws_cognito_user" "owner" { # you: the first invite. Your Google login gets linked to this account
   user_pool_id = aws_cognito_user_pool.users.id
   username     = var.owner_email
   attributes = {
@@ -262,6 +297,34 @@ resource "aws_cognito_user" "owner" { # you; Cognito emails you a temporary pass
     email_verified = "true"
   }
   desired_delivery_mediums = ["EMAIL"]
+}
+
+# The sign-in check. Its own small function (no web app, no database), so it starts fast.
+resource "aws_cloudwatch_log_group" "signin_check" {
+  name              = "/aws/lambda/${var.name}-signin-check"
+  retention_in_days = 14
+}
+
+resource "aws_lambda_function" "signin_check" {
+  function_name    = "${var.name}-signin-check"
+  role             = aws_iam_role.signin_check.arn
+  filename         = data.archive_file.lambda.output_path
+  source_code_hash = data.archive_file.lambda.output_base64sha256
+  handler          = "app.cognito_triggers.pre_sign_up"
+  runtime          = "python3.13"
+  architectures    = ["arm64"]
+  memory_size      = 256
+  timeout          = 5 # Cognito waits at most 5 seconds for a trigger
+
+  depends_on = [aws_cloudwatch_log_group.signin_check]
+}
+
+resource "aws_lambda_permission" "cognito" {
+  statement_id  = "AllowCognito"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.signin_check.function_name
+  principal     = "cognito-idp.amazonaws.com"
+  source_arn    = aws_cognito_user_pool.users.arn
 }
 
 # ---------------------------------------------------------------- reminders

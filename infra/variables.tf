@@ -1,5 +1,5 @@
 variable "owner_email" {
-  description = "Your email: the first Cognito login. Existing progress is assigned to this account."
+  description = "Your Google account's email: the first invite. Existing progress is assigned to this account."
   type        = string
 }
 
@@ -36,4 +36,15 @@ variable "build_dir" {
   description = "Folder scripts/deploy-aws.sh fills with the Lambda code."
   type        = string
   default     = ".build/lambda"
+}
+
+variable "google_client_id" {
+  description = "From the OAuth client you create in Google Cloud Console (README: Setting up Google sign-in)."
+  type        = string
+}
+
+variable "google_client_secret" {
+  description = "From the same OAuth client. Kept in terraform.tfvars, which git ignores."
+  type        = string
+  sensitive   = true
 }

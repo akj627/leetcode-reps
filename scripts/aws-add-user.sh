@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Invite someone to the AWS app. Cognito emails them a temporary password; they get
-# their own progress, calendar link and reminder email.
+# Invite someone to the AWS app. Use the email of their Google account; they sign in
+# with "Sign in with Google" and get their own progress, calendar link and reminder email.
+# Nothing is emailed to them: send them the link yourself.
 #   bash scripts/aws-add-user.sh friend@example.com
 set -euo pipefail
 cd "$(dirname "$0")/.."

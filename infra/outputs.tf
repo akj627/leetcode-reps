@@ -24,3 +24,8 @@ output "api_function" {
   description = "For logs: aws logs tail /aws/lambda/<this> --follow"
   value       = aws_lambda_function.api.function_name
 }
+
+output "google_redirect_uri" {
+  description = "Paste into Google Cloud Console > your OAuth client > Authorized redirect URIs."
+  value       = "https://${local.cognito_domain}/oauth2/idpresponse"
+}

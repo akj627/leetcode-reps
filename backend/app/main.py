@@ -32,6 +32,7 @@ from .users import current_user, new_feed_token
 APP_URL = os.getenv("APP_URL", "").rstrip("/")
 COGNITO_DOMAIN = os.getenv("COGNITO_DOMAIN", "")
 COGNITO_CLIENT_ID = os.getenv("COGNITO_CLIENT_ID", "")
+COGNITO_PROVIDER = os.getenv("COGNITO_PROVIDER", "")  # e.g. "Google": send people straight there
 
 
 @asynccontextmanager
@@ -329,7 +330,7 @@ def health():
 @app.get("/config.json", include_in_schema=False)
 def config():
     """Read by the web page before anything else: tells it whether to sign in, and where."""
-    auth = ({"domain": COGNITO_DOMAIN, "client_id": COGNITO_CLIENT_ID}
+    auth = ({"domain": COGNITO_DOMAIN, "client_id": COGNITO_CLIENT_ID, "provider": COGNITO_PROVIDER or None}
             if COGNITO_DOMAIN and COGNITO_CLIENT_ID else None)
     return {"auth": auth}
 

@@ -3,11 +3,13 @@
 // Locally /config.json says {"auth": null} and none of this runs.
 // On AWS it's the OAuth 2.0 "authorization code + PKCE" flow:
 //
-//   1. No token yet? Send the browser to Cognito's sign-in page (login()).
+//   1. No token yet? Send the browser to Cognito (login()), which passes it straight
+//      on to Google because we name the provider (identity_provider=Google).
 //      We first make a random secret (the "verifier") and send only its SHA-256
 //      hash (the "challenge").
-//   2. You sign in on Cognito's page. Cognito redirects back to this app with
-//      ?code=... in the URL.
+//   2. You pick your Google account. Google returns to Cognito, Cognito runs the
+//      invite check (backend/app/cognito_triggers.py), then redirects back to this
+//      app with ?code=... in the URL, or with ?error=... if you weren't let in.
 //   3. We trade the code plus the original verifier for tokens (exchange()).
 //      Cognito checks hash(verifier) == challenge, which proves this browser
 //      started the login. No client secret ever lives in the browser.
@@ -17,7 +19,7 @@
 //      app needs for your reminder emails; API Gateway accepts either.
 //   5. Tokens last 1 hour; the refresh token quietly gets new ones.
 
-let cfg = null; // { domain, client_id } or null when there's no login (local)
+let cfg = null; // { domain, client_id, provider } or null when there's no login (local)
 const TOKENS = "lcr.tokens";
 const PKCE = "lcr.pkce";
 const redirectUri = () => `${location.origin}/`;
@@ -61,6 +63,7 @@ export async function login() {
     code_challenge: await sha256(verifier),
     state,
   });
+  if (cfg.provider) q.set("identity_provider", cfg.provider);
   location.assign(`https://${cfg.domain}/oauth2/authorize?${q}`);
 }
 
@@ -80,12 +83,29 @@ async function refresh(t) {
   return merged;
 }
 
+/** A sign-in that was turned away (e.g. not invited). The page shows the message and a retry button. */
+export class SignInError extends Error {}
+
 /** Call once before the app renders. Resolves with { enabled, email }. */
 export async function initAuth() {
   cfg = (await (await fetch("/config.json")).json()).auth;
   if (!cfg) return { enabled: false };
 
   const url = new URL(location.href);
+  const error = url.searchParams.get("error_description") || url.searchParams.get("error");
+  if (error) {
+    history.replaceState(null, "", url.pathname);
+    // Cognito's one-time hiccup right after linking a Google login to an invited
+    // account: signing in again works. Retry once, automatically.
+    if (/already found an entry/i.test(error) && !sessionStorage.getItem("lcr.retried")) {
+      sessionStorage.setItem("lcr.retried", "1");
+      await login();
+      return new Promise(() => {});
+    }
+    sessionStorage.removeItem("lcr.retried");
+    throw new SignInError(error.replace(/^PreSignUp failed with error\s*/i, "").replace(/\.$/, "") + ".");
+  }
+  sessionStorage.removeItem("lcr.retried");
   const code = url.searchParams.get("code");
   if (code) {
     await exchange(code, url.searchParams.get("state"));

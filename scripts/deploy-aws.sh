@@ -31,6 +31,23 @@ if [ ! -f "$TFVARS" ]; then
   echo "Saved settings to $TFVARS (edit it to change time zone or reminder time)."
 fi
 
+# Google sign-in needs an OAuth client from Google Cloud Console (README: "Setting up Google sign-in")
+if ! grep -q '^google_client_id' "$TFVARS" || ! grep -q '^google_client_secret' "$TFVARS"; then
+  DOMAIN="$(terraform -chdir=infra output -raw sign_in_domain 2>/dev/null || true)"
+  echo "Sign-in is with Google, so first create a Google OAuth client:" >&2
+  echo "  https://console.cloud.google.com/apis/credentials  ->  Create credentials  ->  OAuth client ID  ->  Web application" >&2
+  if [ -n "$DOMAIN" ]; then
+    echo "  Authorized JavaScript origins:  https://$DOMAIN" >&2
+    echo "  Authorized redirect URIs:       https://$DOMAIN/oauth2/idpresponse" >&2
+  else
+    echo "  (the two URLs to paste are printed after the first deploy; see README)" >&2
+  fi
+  echo "Then add these two lines to $TFVARS and run this script again:" >&2
+  echo '  google_client_id     = "....apps.googleusercontent.com"' >&2
+  echo '  google_client_secret = "GOCSPX-..."' >&2
+  exit 1
+fi
+
 echo "==> [1/5] Building the web app"
 (cd frontend && npm ci --no-audit --no-fund --silent && npm run build --silent)
 
@@ -74,7 +91,8 @@ cat <<MSG
 Done. Open: $URL
 
 First time only:
-  1. Check your email for "Your LeetCode Reps sign-in" (temporary password), then sign in.
+  1. Open the link and sign in with the Google account for $(terraform -chdir=infra output -raw owner_email).
+     (If you see "Already found an entry" once, the app retries by itself.)
   2. Schedule tab: turn on email reminders, then click Confirm in the email AWS sends.
   3. Schedule tab: copy your Google Calendar subscription link.
 

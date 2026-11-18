@@ -102,3 +102,28 @@ resource "aws_iam_role_policy" "scheduler" {
   role   = aws_iam_role.scheduler.id
   policy = data.aws_iam_policy_document.scheduler.json
 }
+
+# --- sign-in check: look up invited accounts and link Google logins to them
+
+resource "aws_iam_role" "signin_check" {
+  name               = "${var.name}-signin-check"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "signin_check_logs" {
+  role       = aws_iam_role.signin_check.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}
+
+data "aws_iam_policy_document" "signin_check" {
+  statement {
+    actions   = ["cognito-idp:ListUsers", "cognito-idp:AdminLinkProviderForUser"]
+    resources = [aws_cognito_user_pool.users.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "signin_check" {
+  name   = "find-and-link-users"
+  role   = aws_iam_role.signin_check.id
+  policy = data.aws_iam_policy_document.signin_check.json
+}

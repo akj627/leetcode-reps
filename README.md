@@ -121,19 +121,45 @@ question lists and copies your local progress (`backend/data/reps.db`) into **yo
 account. If the table holds data from the earlier single-user version, it moves that
 into your account instead. Later runs find nothing to do.
 
+### Setting up Google sign-in (once)
+People sign in with their Google account, and only people you've invited get in.
+Google needs to know about the app first:
+
+1. Get your sign-in domain: `terraform -chdir=infra output -raw sign_in_domain`
+   (e.g. `leetcode-reps-ab12cd.auth.us-east-1.amazoncognito.com`).
+2. Open [Google Cloud Console](https://console.cloud.google.com/), and create or pick a project.
+3. **APIs & Services → OAuth consent screen** (also called "Google Auth Platform"): user type
+   **External**, app name `LeetCode Reps`, your email as support and developer contact.
+   The app only asks for name and email, so Google doesn't need to review it. While its
+   publishing status is **Testing**, only the test users you list there can sign in;
+   either add your invitees as test users or click **Publish app**.
+4. **APIs & Services → Credentials → Create credentials → OAuth client ID**, type
+   **Web application**:
+   - Authorized JavaScript origins: `https://<your sign-in domain>`
+   - Authorized redirect URIs: `https://<your sign-in domain>/oauth2/idpresponse`
+5. Copy the client ID and secret into `infra/terraform.tfvars`:
+   ```
+   google_client_id     = "1234-abc.apps.googleusercontent.com"
+   google_client_secret = "GOCSPX-..."
+   ```
+6. `bash scripts/deploy-aws.sh`
+
+`terraform.tfvars` is ignored by git, so the secret stays on your Mac (it's also in
+`terraform.tfstate`, which git ignores too).
+
 ### Signing in
-The app opens Cognito's sign-in page. Your **username is your email**; the password
-starts as the temporary one Cognito emails you ("Your LeetCode Reps sign-in", from
-no-reply@verificationemail.com), and you choose your own the first time. Lost it, or
-older than 7 days?
-`aws cognito-idp admin-create-user --message-action RESEND --user-pool-id "$(terraform -chdir=infra output -raw user_pool_id)" --username you@example.com`
+Open the app and choose your Google account; there are no passwords. `owner_email` in
+`terraform.tfvars` must be your Google account's email: that's the account that holds
+your progress. The very first time, Cognito links your Google login to it and reports
+"Already found an entry for username" once; the app notices and signs in again by itself.
 
 ### Inviting people
 ```bash
-bash scripts/aws-add-user.sh friend@example.com
+bash scripts/aws-add-user.sh friend@gmail.com
 ```
-There's no public sign-up: only people you invite can sign in. They get the same email
-with a temporary password, and start with a clean slate.
+Use the email of their Google account. Nothing is emailed to them, so send them the app
+link yourself. Anyone else who tries is shown "hasn't been invited". Each invited person
+starts with a clean slate.
 
 ### Each person, on the Schedule tab
 - **Email reminders → Turn on.** AWS emails a "Subscription Confirmation"; clicking

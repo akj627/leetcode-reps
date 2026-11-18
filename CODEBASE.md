@@ -171,6 +171,17 @@ without a valid one is stopped by API Gateway and never reaches Lambda. Locally 
 are no claims, so the user is `"local"`. A user's first request creates their `User`
 row and their calendar secret.
 
+### `cognito_triggers.py`: who may sign in (AWS)
+Sign-in is Google only, and invite-only. Cognito calls `pre_sign_up` the first time a
+Google account signs in, before it creates a user for it. The function looks for an
+**invited** account with that email (`aws-add-user.sh` creates one, with no password).
+If there's none, it raises, and Cognito shows that message to the person. If there is
+one, it calls `AdminLinkProviderForUser` to attach the Google identity to the invited
+account. Without the link, Cognito would create a second, separate user, with a new id
+and empty progress; with it, every Google sign-in *is* the invited account, the same
+`sub`, so your existing progress carries over. It runs as its own small Lambda and
+imports only `boto3`, because Cognito gives a trigger at most 5 seconds.
+
 ### `notify.py`: reminder emails (AWS)
 One SNS topic for everybody. Turning reminders on calls `subscribe()`, which creates
 an email subscription with a **filter policy** `{"user_id": ["<their id>"]}`. The
@@ -245,10 +256,12 @@ for the selected company and list).
 ### `auth.js`
 Sign-in with Cognito, written by hand rather than with AWS's Amplify library so every
 step is visible. Locally `/config.json` returns `{"auth": null}` and none of it runs.
-On AWS it does the OAuth 2.0 authorization-code flow with PKCE: send you to Cognito's
-sign-in page, get a `?code=` back, trade it for tokens, and attach
-`Authorization: Bearer <token>` to every `/api` call. The comments at the top of the
-file walk through each step.
+On AWS it does the OAuth 2.0 authorization-code flow with PKCE: send you to Cognito
+with `identity_provider=Google` (so you go straight to Google's account picker), get a
+`?code=` back, trade it for tokens, and attach `Authorization: Bearer <ID token>` to
+every `/api` call. If Cognito comes back with `?error=` instead, it either retries once
+(Cognito's one-time "Already found an entry" after linking) or shows the message, for
+example "hasn't been invited". The comments at the top of the file walk through each step.
 
 ### `App.jsx`
 One file, split into components. In order:
@@ -332,6 +345,7 @@ Same scheduler, routes and UI. These files make it run on AWS:
 | `infra/variables.tf`, `outputs.tf` | Settings in (your email, time zone, reminder time) and results out (the URL) |
 | `backend/app/lambda_handler.py` | Lambda entry points. Mangum turns API Gateway's event into a normal FastAPI request |
 | `backend/app/users.py`, `notify.py` | Who's signed in; per-user reminder subscriptions |
+| `backend/app/cognito_triggers.py` | The sign-in check: invited? link the Google login to the account; otherwise refuse |
 | `backend/app/remind_cloud.py` | The daily reminder: for each user with reminders on, finds what's due and publishes one SNS message tagged with their id |
 | `backend/app/cloud_admin.py` | Run from your Mac: data setup on deploy (`setup`), inviting people (`add-user`), pushing edited JSON (`import-seed`), `status` |
 | `frontend/src/auth.js` | Cognito sign-in in the browser |
@@ -361,7 +375,8 @@ opened. If a link leaks, **Make a new link** on the Schedule tab retires it.
 - **Add problem** saves to DynamoDB only; the JSON files on your Mac don't change.
 - **Data loading** doesn't happen on every start. `cloud_admin setup` (run by the deploy
   script) loads it once; `import-seed` pushes later JSON edits.
-- **Users:** invite-only (`aws-add-user.sh`); each person's progress is theirs alone.
+- **Users:** "Sign in with Google", invite-only (`aws-add-user.sh`); each person's progress
+  is theirs alone. Locally there's no sign-in at all.
 - **Reminders** come by email (SNS), each person turning their own on, instead of a
   macOS notification.
 - **Backups:** point-in-time recovery is on, so the table can be restored to any second
