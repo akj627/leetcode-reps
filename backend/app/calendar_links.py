@@ -69,7 +69,7 @@ def ics_calendar(questions: List[Problem], ranks: Optional[Dict[int, str]] = Non
         start, end = _times(q.due_date)
         lines += [
             "BEGIN:VEVENT",
-            f"UID:lc-{q.id}-{q.due_date.isoformat()}@leetcode-reps",
+            f"UID:lr-{q.id}-{q.due_date.isoformat()}@leetrepeat",
             f"DTSTAMP:{stamp}",
             f"DTSTART:{start}",
             f"DTEND:{end}",

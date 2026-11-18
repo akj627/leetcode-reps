@@ -234,7 +234,7 @@ You can call every route from there.
   URL. Opening it shows a prefilled event; nothing is sent to Google until you
   click Save.
 - `ics_calendar()` builds a standard iCalendar file (`BEGIN:VEVENT` ...). The
-  `UID` is `lc-<number>-<date>`, so re-importing the same schedule updates
+  `UID` is `lr-<number>-<date>@leetrepeat`, so re-importing the same schedule updates
   events instead of duplicating them.
 - Events deliberately omit the topic, so the reminder doesn't hint at the approach.
 - `REMINDER_TIME` (default `08:00`) sets the event time.
