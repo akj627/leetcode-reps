@@ -38,7 +38,7 @@ It reads the database directly, so the app doesn't need to be running.
   event for the next redo date with the LeetCode and NeetCode links.
 - **Schedule → Download next 30 days (.ics)**, then Google Calendar → Settings →
   Import & export, adds everything at once.
-- Event time defaults to 08:00. Change it with `REMINDER_TIME=07:30 scripts/run.sh`.
+- Event time: set yours on the Schedule tab (defaults to 08:00).
 
 ### Develop
 
@@ -164,6 +164,9 @@ link yourself. Anyone else who tries is shown "hasn't been invited". Each invite
 starts with a clean slate.
 
 ### Each person, on the Schedule tab
+- **Your reminder time:** pick a time and time zone (the zone is filled in from your
+  browser the first time). Your reminder email arrives within 30 minutes of that time,
+  your calendar events start then, and your time zone decides when your day rolls over.
 - **Email reminders → Turn on.** AWS emails a "Subscription Confirmation"; clicking
   Confirm in it is required (that's SNS's rule, so nobody can be signed up for email
   they didn't ask for). After that: one email each morning when something is due.
@@ -171,8 +174,9 @@ starts with a clean slate.
   → From URL**. It's private to that person; if it leaks, **Make a new link**.
 
 ### Running it
-**Settings** live in `infra/terraform.tfvars`: `timezone` (default America/New_York) and
-`reminder_time` (default 08:00). Change them, then run the deploy script again.
+**Defaults** live in `infra/terraform.tfvars`: `timezone` (America/New_York) and
+`reminder_time` (08:00). They apply to anyone who hasn't picked their own on the
+Schedule tab. Change them, then run the deploy script again.
 
 **Question lists are shared.** **+ Add problem** in the cloud app saves to DynamoDB (not
 to the JSON files) and everyone sees it. To push edited JSON files to AWS:

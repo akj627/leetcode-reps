@@ -268,6 +268,56 @@ function CopyField({ value }) {
   );
 }
 
+const browserZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ""; } };
+const allZones = () => {
+  try { return Intl.supportedValuesOf("timeZone"); }
+  catch { return ["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "Europe/London",
+    "Europe/Berlin", "Asia/Kolkata", "Asia/Singapore", "Asia/Tokyo", "Australia/Sydney", "UTC"]; }
+};
+const fmtTime = (hhmm) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+};
+
+function TimeSetting({ me, setMe }) {
+  const [time, setTime] = useState(me.reminder_time);
+  const [zone, setZone] = useState(me.timezone || browserZone());
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const zones = useMemo(() => { const z = allZones(); return z.includes(zone) ? z : [zone, ...z]; }, [zone]);
+  const changed = time !== me.reminder_time || zone !== me.timezone;
+  const save = async () => {
+    setBusy(true); setMsg("");
+    try { setMe(await api.saveSettings({ reminder_time: time, timezone: zone })); setMsg("Saved."); }
+    catch (e) { setMsg(e.message); } finally { setBusy(false); }
+  };
+  return (
+    <section className="calbox">
+      <div>
+        <h2>Your reminder time</h2>
+        <p className="hint">
+          {me.reminders === "unavailable"
+            ? <>When your calendar events start. Your time zone also decides when your day rolls over.</>
+            : <>When your reminder email arrives (within 30 minutes) and your calendar events start. Your time zone also
+              decides when your day rolls over.</>}
+        </p>
+        <div className="settings-row">
+          <label>Time<input id="set-time" type="time" step="900" value={time} onChange={(e) => setTime(e.target.value)} /></label>
+          <label className="grow">Time zone
+            <select id="set-zone" value={zone} onChange={(e) => setZone(e.target.value)}>
+              {zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
+            </select>
+          </label>
+          <button className="btn" disabled={busy || !changed || !time} onClick={save}>Save</button>
+        </div>
+        <p className="hint small">
+          {msg || <>Currently {fmtTime(me.reminder_time)}, {(me.timezone || browserZone()).replace(/_/g, " ")}.</>}
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function ReminderSetting({ me, setMe }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -280,7 +330,7 @@ function ReminderSetting({ me, setMe }) {
     off: <>Get one email each morning listing what's due, with links. Nothing is sent on days with nothing due.</>,
     pending: <>Almost there: AWS emailed <b>{me.email}</b> a "Subscription Confirmation". Click <b>Confirm subscription</b> in it
       (check spam). The link expires after 3 days; if it does, turn this off and on again.</>,
-    on: <>One email each morning to <b>{me.email}</b> when something is due.</>,
+    on: <>One email a day at {fmtTime(me.reminder_time)} to <b>{me.email}</b> when something is due.</>,
   }[me.reminders];
   return (
     <section className="calbox">
@@ -300,7 +350,16 @@ function ReminderSetting({ me, setMe }) {
 function UpcomingView({ problems }) {
   const [me, setMe] = useState(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  useEffect(() => { api.me().then(setMe).catch(() => {}); }, []);
+  useEffect(() => {
+    api.me().then(async (m) => {
+      // first visit: adopt this browser's time zone so "today" and reminders match where you are
+      const zone = browserZone();
+      if (!m.timezone_saved && zone) {
+        try { m = await api.saveSettings({ timezone: zone }); } catch {}
+      }
+      setMe(m);
+    }).catch(() => {});
+  }, []);
   const feed = me?.calendar_feed_url;
   const resetLink = async () => { setMe(await api.resetCalendarLink()); setConfirmReset(false); };
   const groups = useMemo(() => {
@@ -332,6 +391,7 @@ function UpcomingView({ problems }) {
         </section>
       )}
       {me && <ReminderSetting me={me} setMe={setMe} />}
+      {me && <TimeSetting me={me} setMe={setMe} />}
       <section className="calbox">
         <div>
           <h2>{feed ? "Or add a one-time copy" : "Put your schedule in Google Calendar"}</h2>

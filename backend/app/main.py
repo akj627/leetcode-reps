@@ -21,9 +21,9 @@ from fastapi.staticfiles import StaticFiles
 
 from . import calendar_links as cal
 from . import notify, sync
-from .clock import today
+from . import clock
 from .db import SEED_DIR, SEED_WRITEBACK, STORAGE, get_store, init_db
-from .models import Attempt, AttemptIn, Problem, ProblemIn, Progress, User
+from .models import Attempt, AttemptIn, Problem, ProblemIn, Progress, SettingsIn, User
 from .scheduler import RATINGS, STEPS_DAYS, schedule
 from .store import RankMap, Store
 from .users import current_user, new_feed_token
@@ -43,6 +43,12 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="LeetRepeat", lifespan=lifespan)
+
+
+def today(user: User = Depends(current_user)) -> date:
+    """Today's date where this user is (their time zone, or the app's default).
+    A dependency, so tests can replace it with a fixed date."""
+    return clock.today(user.timezone)
 
 
 # ---------- helpers ----------
@@ -70,13 +76,13 @@ def status(c: SimpleNamespace, t: date) -> str:
     return "scheduled"
 
 
-def serialize(c: SimpleNamespace, ranks: RankMap, t: date) -> dict:
+def serialize(c: SimpleNamespace, ranks: RankMap, t: date, at: Optional[str] = None) -> dict:
     r = ranks.get(c.id, {})
     d = dict(vars(c))
     d["ranks"] = r
     d["status"] = status(c, t)
     d["interval_days"] = STEPS_DAYS[c.step] if c.step >= 0 else None
-    d["calendar_link"] = cal.google_calendar_link(c, c.due_date, rank_text(r)) if c.due_date else None
+    d["calendar_link"] = cal.google_calendar_link(c, c.due_date, rank_text(r), at) if c.due_date else None
     return d
 
 
@@ -87,7 +93,7 @@ def cards(store: Store, user: User):
 
 def one(store: Store, user: User, pid: int, t: date) -> dict:
     p = store.get_problem(pid)
-    return serialize(card(p, store.get_progress(user.id, pid)), store.rank_map(), t)
+    return serialize(card(p, store.get_progress(user.id, pid)), store.rank_map(), t, user.reminder_time)
 
 
 def ics_body(store: Store, user: User, t: date, days: int) -> str:
@@ -97,7 +103,7 @@ def ics_body(store: Store, user: User, t: date, days: int) -> str:
         if c.due_date < t:
             c.due_date = t
     return cal.ics_calendar(sorted(rows, key=lambda c: (c.due_date, c.id)),
-                            {pid: rank_text(r) for pid, r in ranks.items()})
+                            {pid: rank_text(r) for pid, r in ranks.items()}, user.reminder_time)
 
 
 def feed_url(user: User) -> Optional[str]:
@@ -124,7 +130,7 @@ def problems(company: Optional[str] = None, store: Store = Depends(get_store),
     rows = sorted(cards(store, user), key=lambda c: c.id)
     if company:
         rows = [c for c in rows if company in ranks.get(c.id, {})]
-    return [serialize(c, ranks, t) for c in rows]
+    return [serialize(c, ranks, t, user.reminder_time) for c in rows]
 
 
 @app.get("/api/due")
@@ -132,7 +138,7 @@ def due(store: Store = Depends(get_store), user: User = Depends(current_user), t
     ranks = store.rank_map()
     rows = [c for c in cards(store, user) if c.due_date and c.due_date <= t]
     rows.sort(key=lambda c: (c.due_date, -c.lapses, c.id))
-    return [serialize(c, ranks, t) for c in rows]
+    return [serialize(c, ranks, t, user.reminder_time) for c in rows]
 
 
 @app.get("/api/upcoming")
@@ -141,7 +147,7 @@ def upcoming(days: int = 14, store: Store = Depends(get_store),
     ranks = store.rank_map()
     rows = [c for c in cards(store, user) if c.due_date and t < c.due_date <= t + timedelta(days=days)]
     rows.sort(key=lambda c: (c.due_date, c.id))
-    return [serialize(c, ranks, t) for c in rows]
+    return [serialize(c, ranks, t, user.reminder_time) for c in rows]
 
 
 @app.post("/api/problems")
@@ -282,6 +288,10 @@ def me_view(user: User) -> dict:
     return {
         "email": user.email,
         "calendar_feed_url": feed_url(user),
+        # your settings, with what applies when you haven't chosen
+        "reminder_time": user.reminder_time or clock.DEFAULT_REMINDER_TIME,
+        "timezone": user.timezone or clock.APP_TIMEZONE,
+        "timezone_saved": bool(user.timezone),
         # local: the Mac notification (scripts/install-mac-reminder.sh) does this job
         "reminders": notify.status(user.reminder_subscription) if notify.available() else "unavailable",
     }
@@ -306,6 +316,23 @@ def set_reminders(on: bool = Body(..., embed=True), store: Store = Depends(get_s
     else:
         notify.unsubscribe(user.reminder_subscription)
         user.reminder_subscription = None
+    store.save_user(user)
+    store.commit()
+    return me_view(user)
+
+
+@app.post("/api/me/settings")
+def save_settings(body: SettingsIn, store: Store = Depends(get_store), user: User = Depends(current_user)):
+    """Your reminder time and time zone. The time zone also decides when your day
+    starts, so it changes which problems count as due today."""
+    if body.reminder_time is not None:
+        if not clock.TIME_RE.match(body.reminder_time):
+            raise HTTPException(422, "Reminder time must be HH:MM in 24-hour time, e.g. 07:30")
+        user.reminder_time = body.reminder_time
+    if body.timezone is not None:
+        if not clock.valid_timezone(body.timezone):
+            raise HTTPException(422, f"Unknown time zone: {body.timezone}")
+        user.timezone = body.timezone
     store.save_user(user)
     store.commit()
     return me_view(user)
@@ -344,13 +371,13 @@ def feed_token(file: str) -> str:
 
 
 @app.get("/feed/{file}", include_in_schema=False, dependencies=[Depends(feed_token)])
-def calendar_feed(token: str = Depends(feed_token), store: Store = Depends(get_store), t: date = Depends(today)):
+def calendar_feed(token: str = Depends(feed_token), store: Store = Depends(get_store)):
     """Google Calendar subscription. Google can't sign in to Cognito, so each user's
     link carries their own long random secret, and the secret says whose calendar it is."""
     user = store.user_by_feed_token(token)
     if not user:
         raise HTTPException(404, "Not found")
-    return Response(ics_body(store, user, t, days=60), media_type="text/calendar")
+    return Response(ics_body(store, user, clock.today(user.timezone), days=60), media_type="text/calendar")
 
 
 # ---------- frontend (built React app) ----------

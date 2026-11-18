@@ -269,6 +269,32 @@ def test_reminders_unavailable_locally(client):
     assert client.post("/api/me/reminders", json={"on": True}).status_code == 409
 
 
+def test_reminder_settings(client):
+    client.sign_in("user-a", "a@example.com")
+    me = client.get("/api/me").json()
+    assert me["reminder_time"] == "08:00" and me["timezone_saved"] is False
+    r = client.post("/api/me/settings", json={"reminder_time": "06:45", "timezone": "Asia/Kolkata"}).json()
+    assert (r["reminder_time"], r["timezone"], r["timezone_saved"]) == ("06:45", "Asia/Kolkata", True)
+    assert client.post("/api/me/settings", json={"reminder_time": "7:5"}).status_code == 422
+    assert client.post("/api/me/settings", json={"reminder_time": "24:00"}).status_code == 422
+    assert client.post("/api/me/settings", json={"timezone": "Mars/Olympus"}).status_code == 422
+    assert client.get("/api/me").json()["reminder_time"] == "06:45"  # bad saves changed nothing
+    # calendar events now start at 06:45
+    p = client.post("/api/problems/1/attempts", json={"rating": "good"}).json()
+    assert "T064500%2F" in p["calendar_link"]
+    client.sign_in("user-b", "b@example.com")  # other users keep the defaults
+    assert client.get("/api/me").json()["reminder_time"] == "08:00"
+
+
+def test_today_follows_the_users_time_zone(client):
+    """10 PM in New York is already tomorrow in Kolkata."""
+    from datetime import datetime, timezone
+    from app import clock
+    moment = datetime(2026, 11, 20, 3, 0, tzinfo=timezone.utc)  # 22:00 Nov 19 NY, 08:30 Nov 20 Kolkata
+    assert clock.now("America/New_York", moment).date() == date(2026, 11, 19)
+    assert clock.now("Asia/Kolkata", moment).date() == date(2026, 11, 20)
+
+
 def test_config_json(client, monkeypatch):
     assert client.get("/config.json").json() == {"auth": None}
     monkeypatch.setattr(main, "COGNITO_DOMAIN", "x.auth.us-east-1.amazoncognito.com")

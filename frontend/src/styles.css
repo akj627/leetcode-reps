@@ -178,3 +178,9 @@ input:disabled { opacity: .55; }
 /* sign-in problem (not invited, etc.) */
 .signin-problem { max-width: 560px; margin: 64px auto; padding: 0 max(16px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
 .signin-problem h1 { font: 700 28px var(--f-display); margin: 0; }
+
+/* reminder time */
+.settings-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 10px; }
+.settings-row label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); min-width: 0; }
+.settings-row label.grow { flex: 1 1 220px; }
+.settings-row input, .settings-row select { font-size: 14px; font-weight: 400; color: var(--ink); }

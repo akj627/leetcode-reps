@@ -10,7 +10,7 @@ Environment variables:
 import os
 import shutil
 from pathlib import Path
-from typing import Iterator, Optional
+from typing import Iterator, List, Optional
 
 from sqlmodel import Session, SQLModel, create_engine
 
@@ -83,6 +83,28 @@ def migrate_legacy_sqlite(eng) -> bool:
     return True
 
 
+def add_missing_columns(eng) -> List[str]:
+    """When a model gains a new optional field, add that column to an existing SQLite
+    table (create_all only creates missing *tables*). Only nullable columns, which need
+    no value for the rows already there."""
+    from sqlalchemy import inspect
+
+    if eng.url.get_backend_name() != "sqlite":
+        return []
+    insp, added = inspect(eng), []
+    with eng.begin() as c:
+        for table in SQLModel.metadata.sorted_tables:
+            if table.name not in insp.get_table_names():
+                continue
+            have = {col["name"] for col in insp.get_columns(table.name)}
+            for col in table.columns:
+                if col.name not in have and col.nullable:
+                    c.exec_driver_sql(f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" '
+                                      f'{col.type.compile(dialect=eng.dialect)}')
+                    added.append(f"{table.name}.{col.name}")
+    return added
+
+
 def init_db(eng=None, seed_dir: Path = SEED_DIR) -> None:
     """SQL mode startup: upgrade an old database if needed, create tables, then sync
     the JSON question lists into them."""
@@ -92,6 +114,7 @@ def init_db(eng=None, seed_dir: Path = SEED_DIR) -> None:
     eng = eng or get_engine()
     migrate_legacy_sqlite(eng)
     SQLModel.metadata.create_all(eng)
+    add_missing_columns(eng)
     with Session(eng) as s:
         sync_all(SqlStore(s), seed_dir)
 
@@ -113,4 +136,5 @@ def open_store(eng=None) -> Store:
     eng = eng or get_engine()
     migrate_legacy_sqlite(eng)
     SQLModel.metadata.create_all(eng)
+    add_missing_columns(eng)
     return SqlStore(Session(eng))

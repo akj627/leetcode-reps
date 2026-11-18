@@ -92,23 +92,38 @@ def test_turning_reminders_on_subscribes_with_a_filter(aws, topic, monkeypatch):
         main.app.dependency_overrides.clear()
 
 
-def test_daily_reminder_one_message_per_user(aws, topic, monkeypatch):
+def test_reminders_follow_each_users_time_and_zone(aws, topic, monkeypatch):
+    from datetime import datetime, timezone
     store = DynamoStore(aws)
     sync_all(store, SEED_DIR)
     sent = []
     monkeypatch.setattr(notify, "publish", lambda uid, subj, msg: sent.append((uid, subj, msg)))
+    # ann: New York 08:00 (the defaults). bob: Los Angeles 07:30. cat: reminders off.
     store.save_user(User(id="ann", email="ann@example.com", reminder_subscription="arn:sub/ann"))
-    store.save_user(User(id="bob", email="bob@example.com", reminder_subscription="arn:sub/bob"))
-    store.save_user(User(id="cat", email="cat@example.com"))  # reminders off
-    for uid, pid in (("ann", 3), ("cat", 1)):
-        store.save_progress(Progress(user_id=uid, problem_id=pid, step=0, reps=1, due_date=TODAY - timedelta(days=1)))
-    store.save_progress(Progress(user_id="bob", problem_id=20, step=2, reps=3, due_date=TODAY + timedelta(days=5)))
+    store.save_user(User(id="bob", email="bob@example.com", reminder_subscription="arn:sub/bob",
+                         reminder_time="07:30", timezone="America/Los_Angeles"))
+    store.save_user(User(id="cat", email="cat@example.com", timezone="America/New_York"))
+    day = date(2026, 11, 20)
+    for uid, pid in (("ann", 3), ("bob", 20), ("cat", 1)):
+        store.save_progress(Progress(user_id=uid, problem_id=pid, step=0, reps=1, due_date=day))
+    monkeypatch.setattr(remind_cloud.clock, "APP_TIMEZONE", "America/New_York")
+    utc = lambda h, m: datetime(2026, 11, 20, h, m, tzinfo=timezone.utc)  # NY = UTC-5, LA = UTC-8 in November
 
-    assert remind_cloud.handler() == {"emails": 1}  # bob has nothing due, cat has reminders off
-    (uid, subject, msg), = sent
-    assert uid == "ann" and subject == "LeetRepeat: 1 due today"
-    assert "#3 Longest Substring Without Repeating Characters (Medium)" in msg
-    assert "Sliding Window" not in msg  # no pattern hint
+    assert remind_cloud.handler(utc_now=utc(12, 30)) == {"checked": 0, "emails": 0}  # 07:30 NY: too early for ann
+    assert remind_cloud.handler(utc_now=utc(13, 0)) == {"checked": 1, "emails": 1}   # 08:00 NY: ann
+    assert sent[-1][0] == "ann" and "#3 Longest Substring" in sent[-1][2]
+    assert remind_cloud.handler(utc_now=utc(13, 30)) == {"checked": 0, "emails": 0}  # once a day
+    assert remind_cloud.handler(utc_now=utc(15, 0)) == {"checked": 0, "emails": 0}   # 07:00 LA: too early for bob
+    assert remind_cloud.handler(utc_now=utc(16, 0)) == {"checked": 1, "emails": 1}   # 08:00 LA: bob (07:30 run missed)
+    assert sent[-1][0] == "bob" and "#20 Valid Parentheses" in sent[-1][2]
+    assert remind_cloud.handler(utc_now=utc(17, 0)) == {"checked": 0, "emails": 0}   # bob's hour is over
+    assert [u for u, _, _ in sent] == ["ann", "bob"]                                  # never cat
+    assert store.get_user("bob").reminder_time == "07:30"  # marking reminded kept bob's settings
+    assert "Sliding Window" not in sent[0][2]  # no pattern hint
+    # next morning ann is checked again; nothing due -> no email, but she's marked
+    store.save_progress(Progress(user_id="ann", problem_id=3, step=1, reps=2, due_date=date(2026, 11, 24)))
+    assert remind_cloud.handler(utc_now=datetime(2026, 11, 21, 13, 0, tzinfo=timezone.utc)) == {"checked": 1, "emails": 0}
+    assert store.get_user("ann").last_reminded == date(2026, 11, 21)
 
 
 def test_publish_tags_the_message_with_the_user(aws, topic):
@@ -183,3 +198,23 @@ def test_setup_moves_single_user_cloud_data_to_owner(aws):
     assert not any("reps" in i for i in store._pk("PROBLEM"))  # catalog items are clean
     assert store._pk("ATTEMPT#15") == [] and store._pk("DAY") == []
     assert cloud_admin.main(args) == 0 and len(store.attempts_for(owner, 15)) == 1  # idempotent
+
+
+def test_old_local_file_gets_new_settings_columns(tmp_path):
+    """A reps.db from the multi-user version (user table without the settings columns)
+    gains them on startup, keeping its rows."""
+    from sqlmodel import create_engine
+    from app.db import init_db
+    db_file = tmp_path / "reps.db"
+    c = sqlite3.connect(db_file)
+    c.executescript("""
+        CREATE TABLE user (id VARCHAR NOT NULL PRIMARY KEY, email VARCHAR, feed_token VARCHAR,
+                           reminder_subscription VARCHAR);
+        INSERT INTO user VALUES ('local', NULL, 'tok-123', NULL);
+    """)
+    c.commit(); c.close()
+    init_db(create_engine(f"sqlite:///{db_file}"), SEED_DIR)
+    c = sqlite3.connect(db_file)
+    cols = [r[1] for r in c.execute("pragma table_info(user)")]
+    assert {"reminder_time", "timezone", "last_reminded"} <= set(cols)
+    assert c.execute("select feed_token, reminder_time from user").fetchall() == [("tok-123", None)]

@@ -15,13 +15,13 @@ variable "name" {
 }
 
 variable "timezone" {
-  description = "Decides what 'today' means and when the reminder fires."
+  description = "Default time zone for users who haven't picked one (Schedule tab). Decides when their day starts and their reminder fires."
   type        = string
   default     = "America/New_York"
 }
 
 variable "reminder_time" {
-  description = "Daily reminder email and calendar event time, HH:MM in var.timezone."
+  description = "Default reminder email and calendar event time, HH:MM, for users who haven't picked one (Schedule tab)."
   type        = string
   default     = "08:00"
 }

@@ -1,20 +1,20 @@
 """Google Calendar links and .ics export.
 
-Events are 30-minute blocks at REMINDER_TIME (default 08:00) in whatever time
-zone your Google Calendar uses, so Google's own default notification fires.
+Events are 30-minute blocks at the user's reminder time (their own, or the default
+REMINDER_TIME, 08:00), in whatever time zone their Google Calendar uses, so
+Google's own event notification fires then.
 """
-import os
 from datetime import date, datetime, timezone
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 from urllib.parse import urlencode
 
 from .models import Problem
 
-REMINDER_TIME = os.getenv("REMINDER_TIME", "08:00")
+from .clock import DEFAULT_REMINDER_TIME
 
 
-def _times(due: date) -> tuple[str, str]:
-    h, m = (int(x) for x in REMINDER_TIME.split(":"))
+def _times(due: date, at: Optional[str] = None) -> Tuple[str, str]:
+    h, m = (int(x) for x in (at or DEFAULT_REMINDER_TIME).split(":"))
     start = datetime(due.year, due.month, due.day, h, m)
     end_min = m + 30
     end = datetime(due.year, due.month, due.day, h + end_min // 60, end_min % 60)
@@ -37,8 +37,8 @@ def event_details(q: Problem, ranks: str = "") -> str:
     )
 
 
-def google_calendar_link(q: Problem, due: date, ranks: str = "") -> str:
-    start, end = _times(due)
+def google_calendar_link(q: Problem, due: date, ranks: str = "", at: Optional[str] = None) -> str:
+    start, end = _times(due, at)
     params = {
         "action": "TEMPLATE",
         "text": event_title(q),
@@ -53,7 +53,8 @@ def _ics_escape(s: str) -> str:
     return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
 
-def ics_calendar(questions: List[Problem], ranks: Optional[Dict[int, str]] = None) -> str:
+def ics_calendar(questions: List[Problem], ranks: Optional[Dict[int, str]] = None,
+                 at: Optional[str] = None) -> str:
     ranks = ranks or {}
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     lines = [
@@ -66,7 +67,7 @@ def ics_calendar(questions: List[Problem], ranks: Optional[Dict[int, str]] = Non
     for q in questions:
         if not q.due_date:
             continue
-        start, end = _times(q.due_date)
+        start, end = _times(q.due_date, at)
         lines += [
             "BEGIN:VEVENT",
             f"UID:lr-{q.id}-{q.due_date.isoformat()}@leetrepeat",

@@ -68,6 +68,16 @@ class User(SQLModel, table=True):
     email: Optional[str] = None
     feed_token: Optional[str] = Field(default=None, index=True, unique=True)
     reminder_subscription: Optional[str] = None  # SNS subscription ARN (AWS only)
+    # the user's own settings; None = use the app's defaults (REMINDER_TIME, APP_TIMEZONE)
+    reminder_time: Optional[str] = None  # "HH:MM", 24-hour, in their time zone
+    timezone: Optional[str] = None  # IANA name, e.g. "America/Los_Angeles"
+    last_reminded: Optional[date] = None  # their local date of the last reminder check
+
+
+class SettingsIn(SQLModel):
+    """Body for saving your reminder settings. Leave a field out to keep it as it is."""
+    reminder_time: Optional[str] = None
+    timezone: Optional[str] = None
 
 
 class AttemptIn(SQLModel):

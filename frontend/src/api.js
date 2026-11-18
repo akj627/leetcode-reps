@@ -29,6 +29,7 @@ export const api = {
   addCompany: (data) => req("/companies", { method: "POST", body: JSON.stringify(data) }),
   addProblem: (data) => req("/problems", { method: "POST", body: JSON.stringify(data) }),
   me: () => req("/me"),
+  saveSettings: (body) => req("/me/settings", { method: "POST", body: JSON.stringify(body) }),
   setReminders: (on) => req("/me/reminders", { method: "POST", body: JSON.stringify({ on }) }),
   resetCalendarLink: () => req("/me/calendar-link", { method: "POST" }),
 };

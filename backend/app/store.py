@@ -58,6 +58,10 @@ class Store:
     def save_user(self, u: User) -> None: raise NotImplementedError
     def user_by_feed_token(self, token: str) -> Optional[User]: raise NotImplementedError
     def all_users(self) -> List[User]: raise NotImplementedError
+    def mark_reminded(self, user_id: str, day: date) -> None:
+        """Record the reminder check for `day`. Written on its own, so it can't overwrite
+        settings the user saves at the same moment (and saving settings can't undo it)."""
+        raise NotImplementedError
 
     # ---- transactions (DynamoDB writes immediately, so these are no-ops there)
     def commit(self) -> None: pass
@@ -151,6 +155,13 @@ class SqlStore(Store):
 
     def all_users(self):
         return list(self.s.exec(select(User)).all())
+
+    def mark_reminded(self, user_id, day):
+        u = self.s.get(User, user_id)
+        if u:
+            u.last_reminded = day
+            self.s.add(u)
+            self.s.flush()
 
     def commit(self):
         self.s.commit()
@@ -321,10 +332,13 @@ class DynamoStore(Store):
         return _num(item["n"]) if item else 0
 
     # ---- users
+    USER_FIELDS = ["email", "feed_token", "reminder_subscription", "reminder_time", "timezone"]
+
     @staticmethod
     def _user(i: dict) -> User:
-        return User(id=i["SK"], email=i.get("email"), feed_token=i.get("feed_token"),
-                    reminder_subscription=i.get("reminder_subscription"))
+        u = User(id=i["SK"], **{f: i.get(f) for f in DynamoStore.USER_FIELDS})
+        u.last_reminded = _day(i.get("last_reminded"))
+        return u
 
     def get_user(self, user_id):
         item = self._get("USER", user_id)
@@ -332,8 +346,12 @@ class DynamoStore(Store):
 
     def save_user(self, u):
         old = self.get_user(u.id)
-        self.t.put_item(Item={"PK": "USER", "SK": u.id, "email": u.email, "feed_token": u.feed_token,
-                              "reminder_subscription": u.reminder_subscription})
+        # update_item sets just these fields, leaving last_reminded (written by mark_reminded) alone
+        names = {f"#{f}": f for f in self.USER_FIELDS}
+        values = {f":{f}": getattr(u, f) for f in self.USER_FIELDS}
+        self.t.update_item(Key={"PK": "USER", "SK": u.id},
+                           UpdateExpression="SET " + ", ".join(f"#{f} = :{f}" for f in self.USER_FIELDS),
+                           ExpressionAttributeNames=names, ExpressionAttributeValues=values)
         if old and old.feed_token and old.feed_token != u.feed_token:  # link was reset: retire the old one
             self.t.delete_item(Key={"PK": "FEED", "SK": old.feed_token})
         if u.feed_token:
@@ -345,3 +363,7 @@ class DynamoStore(Store):
 
     def all_users(self):
         return [self._user(i) for i in self._pk("USER")]
+
+    def mark_reminded(self, user_id, day):
+        self.t.update_item(Key={"PK": "USER", "SK": user_id}, UpdateExpression="SET last_reminded = :d",
+                           ExpressionAttributeValues={":d": day.isoformat()})

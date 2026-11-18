@@ -44,7 +44,7 @@ resource "aws_iam_role_policy" "api" {
   policy = data.aws_iam_policy_document.api.json
 }
 
-# --- remind function: read the table, publish to the topic
+# --- remind function: read the table, note who was reminded, publish to the topic
 
 resource "aws_iam_role" "remind" {
   name               = "${var.name}-remind"
@@ -58,7 +58,7 @@ resource "aws_iam_role_policy_attachment" "remind_logs" {
 
 data "aws_iam_policy_document" "remind" {
   statement {
-    actions   = ["dynamodb:Query", "dynamodb:GetItem"]
+    actions   = ["dynamodb:Query", "dynamodb:GetItem", "dynamodb:UpdateItem"]
     resources = [aws_dynamodb_table.reps.arn]
   }
   statement {

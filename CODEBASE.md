@@ -121,15 +121,21 @@ progress" is one Query on `PROGRESS#<my id>`, and it physically can't return any
 Two DynamoDB details worth knowing: numbers come back as `Decimal`, never `float`,
 so `_num()` converts them, and dates are stored as ISO strings.
 
-### `clock.py`: what day it is
-`today()` is a FastAPI dependency so tests can freeze it. On AWS, Lambda's clock is UTC,
-so `APP_TIMEZONE=America/New_York` keeps 9 PM in New Jersey from counting as tomorrow.
+### `clock.py`: what day and time it is, for one user
+Each user can pick a time zone and reminder time (Schedule tab, saved on their `User`
+row). `clock.now(tz)` and `clock.today(tz)` use the user's zone, else the default
+(`APP_TIMEZONE` on AWS, whose own clock is UTC; your Mac's clock locally). In `main.py`,
+`today` is a FastAPI dependency built on the signed-in user, so "due today" means *their*
+today; tests replace it with a fixed date.
 
 ### `db.py`: configuration and startup
 
 - `DATABASE_URL` defaults to `sqlite:///backend/data/reps.db`.
 - `init_db()` (local only) creates missing tables, then calls `sync_all()` to load the
   JSON. It runs at startup through FastAPI's `lifespan` hook in `main.py`.
+- `add_missing_columns()` adds a new *optional* model field to an existing SQLite table
+  (`create_all` only creates missing tables). That's how the reminder-time columns got
+  onto `user`, and how future optional fields will too.
 - `migrate_legacy_sqlite()` upgrades a `reps.db` from before multi-user support, once:
   it backs the file up to `reps.db.before-multiuser.bak`, moves the progress columns out
   of the problem table into `progress` (as user `"local"`), and tags old attempts the
@@ -217,7 +223,8 @@ Routes:
 | `POST /api/problems/{id}/reset` | Clears the schedule; history stays |
 | `POST /api/companies` | Load a whole company file at once |
 | `GET /api/calendar.ics?days=30` | Calendar file for Google Calendar import |
-| `GET /api/me` | You: email, your calendar link, reminder status (`off` / `pending` / `on`) |
+| `GET /api/me` | You: email, your calendar link, reminder status (`off` / `pending` / `on`), reminder time and time zone |
+| `POST /api/me/settings` | `{"reminder_time": "07:30", "timezone": "America/Los_Angeles"}` |
 | `POST /api/me/reminders` | `{"on": true}` subscribes your email (AWS); `false` unsubscribes |
 | `POST /api/me/calendar-link` | New calendar secret; the old link stops working |
 | `GET /api/health` | Returns `ok` (no login needed on AWS) |
@@ -237,7 +244,7 @@ You can call every route from there.
   `UID` is `lr-<number>-<date>@leetrepeat`, so re-importing the same schedule updates
   events instead of duplicating them.
 - Events deliberately omit the topic, so the reminder doesn't hint at the approach.
-- `REMINDER_TIME` (default `08:00`) sets the event time.
+- Events start at the user's reminder time (Schedule tab), else `REMINDER_TIME` (default `08:00`).
 
 ### `remind.py`: the morning notification
 
@@ -346,7 +353,7 @@ Same scheduler, routes and UI. These files make it run on AWS:
 | `backend/app/lambda_handler.py` | Lambda entry points. Mangum turns API Gateway's event into a normal FastAPI request |
 | `backend/app/users.py`, `notify.py` | Who's signed in; per-user reminder subscriptions |
 | `backend/app/cognito_triggers.py` | The sign-in check: invited? link the Google login to the account; otherwise refuse |
-| `backend/app/remind_cloud.py` | The daily reminder: for each user with reminders on, finds what's due and publishes one SNS message tagged with their id |
+| `backend/app/remind_cloud.py` | Runs every 30 minutes. For each user with reminders on whose chosen time (in their zone) passed in the last hour and who hasn't been checked today, finds what's due and publishes one SNS message tagged with their id |
 | `backend/app/cloud_admin.py` | Run from your Mac: data setup on deploy (`setup`), inviting people (`add-user`), pushing edited JSON (`import-seed`), `status` |
 | `frontend/src/auth.js` | Cognito sign-in in the browser |
 | `scripts/deploy-aws.sh`, `aws-add-user.sh`, `destroy-aws.sh` | Build, package, `terraform apply`, data setup, smoke test; inviting people; tear-down |

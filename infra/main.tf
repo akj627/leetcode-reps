@@ -5,7 +5,8 @@
 #                        ├─ /feed/{file}  no login (secret link)          ├─▶ Lambda "api" (FastAPI) ─▶ DynamoDB
 #                        └─ everything else: the web page                 ┘
 #
-#   EventBridge Scheduler (daily) ─▶ Lambda "remind" ─▶ SNS topic ─▶ each user's email
+#   EventBridge Scheduler (every 30 min) ─▶ Lambda "remind" ─▶ SNS topic ─▶ each user's email,
+#   at the time and in the time zone each user picked (once a day)
 #
 # Several people can use it: question lists are shared, progress is per Cognito user.
 # Sign-in is "Sign in with Google" only, and invite-only: scripts/aws-add-user.sh
@@ -19,8 +20,6 @@
 locals {
   app_url        = aws_apigatewayv2_api.http.api_endpoint # https://<id>.execute-api.<region>.amazonaws.com
   cognito_domain = "${aws_cognito_user_pool_domain.auth.domain}.auth.${var.region}.amazoncognito.com"
-  reminder_hour  = tonumber(split(":", var.reminder_time)[0])
-  reminder_min   = tonumber(split(":", var.reminder_time)[1])
 }
 
 resource "random_string" "suffix" { # Cognito domain prefixes are global, so make ours unique
@@ -117,6 +116,7 @@ resource "aws_lambda_function" "remind" {
       TABLE_NAME         = aws_dynamodb_table.reps.name
       APP_TIMEZONE       = var.timezone
       APP_URL            = local.app_url
+      REMINDER_TIME      = var.reminder_time
       REMINDER_TOPIC_ARN = aws_sns_topic.reminders.arn
     }
   }
@@ -335,10 +335,11 @@ resource "aws_sns_topic" "reminders" {
   name = "${var.name}-reminders"
 }
 
+# Every 30 minutes, the reminder checks who's at their chosen time right now. About 1,440
+# runs a month, inside Lambda's free tier, and each run takes well under a second.
 resource "aws_scheduler_schedule" "daily" {
-  name                         = "${var.name}-daily-reminder"
-  schedule_expression          = "cron(${local.reminder_min} ${local.reminder_hour} * * ? *)"
-  schedule_expression_timezone = var.timezone
+  name                = "${var.name}-daily-reminder"
+  schedule_expression = "cron(0,30 * * * ? *)"
 
   flexible_time_window {
     mode = "OFF"
