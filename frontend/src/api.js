@@ -28,7 +28,9 @@ export const api = {
   reset: (id) => req(`/problems/${id}/reset`, { method: "POST" }),
   addCompany: (data) => req("/companies", { method: "POST", body: JSON.stringify(data) }),
   addProblem: (data) => req("/problems", { method: "POST", body: JSON.stringify(data) }),
-  settings: () => req("/settings"),
+  me: () => req("/me"),
+  setReminders: (on) => req("/me/reminders", { method: "POST", body: JSON.stringify({ on }) }),
+  resetCalendarLink: () => req("/me/calendar-link", { method: "POST" }),
 };
 
 // Mirrors backend/app/scheduler.py so buttons can preview the next interval.

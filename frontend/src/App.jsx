@@ -268,9 +268,41 @@ function CopyField({ value }) {
   );
 }
 
+function ReminderSetting({ me, setMe }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  if (me.reminders === "unavailable") return null; // local: the Mac notification does this job
+  const toggle = async (on) => {
+    setBusy(true); setErr("");
+    try { setMe(await api.setReminders(on)); } catch (e) { setErr(e.message); } finally { setBusy(false); }
+  };
+  const text = {
+    off: <>Get one email each morning listing what's due, with links. Nothing is sent on days with nothing due.</>,
+    pending: <>Almost there: AWS emailed <b>{me.email}</b> a "Subscription Confirmation". Click <b>Confirm subscription</b> in it
+      (check spam). The link expires after 3 days; if it does, turn this off and on again.</>,
+    on: <>One email each morning to <b>{me.email}</b> when something is due.</>,
+  }[me.reminders];
+  return (
+    <section className="calbox">
+      <div>
+        <h2>Email reminders <span className={`pill ${me.reminders === "on" ? "sched" : me.reminders === "pending" ? "due" : "new"}`}>
+          {me.reminders === "on" ? "On" : me.reminders === "pending" ? "Waiting for you to confirm" : "Off"}</span></h2>
+        <p className="hint">{text}</p>
+        {err && <p className="err">{err}</p>}
+      </div>
+      {me.reminders === "off"
+        ? <button className="btn" disabled={busy} onClick={() => toggle(true)}>Turn on</button>
+        : <button className="btn ghost" disabled={busy} onClick={() => toggle(false)}>Turn off</button>}
+    </section>
+  );
+}
+
 function UpcomingView({ problems }) {
-  const [feed, setFeed] = useState(null);
-  useEffect(() => { api.settings().then((s) => setFeed(s.calendar_feed_url)).catch(() => {}); }, []);
+  const [me, setMe] = useState(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  useEffect(() => { api.me().then(setMe).catch(() => {}); }, []);
+  const feed = me?.calendar_feed_url;
+  const resetLink = async () => { setMe(await api.resetCalendarLink()); setConfirmReset(false); };
   const groups = useMemo(() => {
     const soon = problems.filter((p) => p.due_date).sort((a, b) => a.due_date.localeCompare(b.due_date) || a.id - b.id);
     const g = new Map();
@@ -290,11 +322,16 @@ function UpcomingView({ problems }) {
             <h2>Subscribe in Google Calendar</h2>
             <p className="hint">Google Calendar → <b>Other calendars +</b> → <b>From URL</b> → paste this link. Your redos then
               appear on their own and update as you rate problems. Google refreshes subscribed calendars every few hours,
-              so changes can take up to a day to show. Treat the link like a password: anyone with it can see your schedule.</p>
+              so changes can take up to a day to show. This link is yours alone: treat it like a password, since anyone with it can see your schedule.</p>
             <CopyField value={feed} />
+            {confirmReset ? (
+              <p className="danger small">Your current link will stop working and you'll need to subscribe again with the new one.
+                <button onClick={resetLink}>Make a new link</button><button onClick={() => setConfirmReset(false)}>Cancel</button></p>
+            ) : <button className="linkbtn" onClick={() => setConfirmReset(true)}>Shared it by mistake? Make a new link</button>}
           </div>
         </section>
       )}
+      {me && <ReminderSetting me={me} setMe={setMe} />}
       <section className="calbox">
         <div>
           <h2>{feed ? "Or add a one-time copy" : "Put your schedule in Google Calendar"}</h2>
@@ -532,7 +569,8 @@ export default function App({ auth = { enabled: false } }) {
         <div className="scope">
           <button className="btn addbtn" onClick={() => setAdding(true)}>+ Add problem</button>
           {auth.enabled && (
-            <button className="btn ghost addbtn" onClick={logout} title={auth.email}>Sign out</button>
+            <span className="who" title="Signed in">{auth.email}
+              <button className="btn ghost addbtn" onClick={logout}>Sign out</button></span>
           )}
           <label>Company
             <select value={company} onChange={(e) => setCompany(e.target.value)}>

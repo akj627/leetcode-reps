@@ -1,5 +1,5 @@
 variable "owner_email" {
-  description = "Your email: the Cognito login, and where daily reminders are sent."
+  description = "Your email: the first Cognito login. Existing progress is assigned to this account."
   type        = string
 }
 

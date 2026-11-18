@@ -5,7 +5,11 @@
 #                        ├─ /feed/{file}  no login (secret link)          ├─▶ Lambda "api" (FastAPI) ─▶ DynamoDB
 #                        └─ everything else: the web page                 ┘
 #
-#   EventBridge Scheduler (daily) ─▶ Lambda "remind" ─▶ SNS topic ─▶ your email
+#   EventBridge Scheduler (daily) ─▶ Lambda "remind" ─▶ SNS topic ─▶ each user's email
+#
+# Several people can use it: question lists are shared, progress is per Cognito user.
+# Invite someone with scripts/aws-add-user.sh; they turn on their own reminder email
+# in the app (that creates their SNS subscription, filtered to their messages only).
 #
 # Nothing runs while idle; every piece bills per use.
 
@@ -20,11 +24,6 @@ resource "random_string" "suffix" { # Cognito domain prefixes are global, so mak
   length  = 6
   special = false
   upper   = false
-}
-
-resource "random_password" "calendar_token" { # the secret part of the calendar feed link
-  length  = 40
-  special = false
 }
 
 # ---------------------------------------------------------------- data
@@ -82,15 +81,15 @@ resource "aws_lambda_function" "api" {
 
   environment {
     variables = {
-      STORAGE           = "dynamodb"
-      TABLE_NAME        = aws_dynamodb_table.reps.name
-      APP_TIMEZONE      = var.timezone
-      APP_URL           = local.app_url
-      REMINDER_TIME     = var.reminder_time
-      CALENDAR_TOKEN    = random_password.calendar_token.result
-      COGNITO_DOMAIN    = local.cognito_domain
-      COGNITO_CLIENT_ID = aws_cognito_user_pool_client.web.id
-      FRONTEND_DIST     = "/var/task/frontend_dist"
+      STORAGE            = "dynamodb"
+      TABLE_NAME         = aws_dynamodb_table.reps.name
+      APP_TIMEZONE       = var.timezone
+      APP_URL            = local.app_url
+      REMINDER_TIME      = var.reminder_time
+      REMINDER_TOPIC_ARN = aws_sns_topic.reminders.arn # the app subscribes each user who turns reminders on
+      COGNITO_DOMAIN     = local.cognito_domain
+      COGNITO_CLIENT_ID  = aws_cognito_user_pool_client.web.id
+      FRONTEND_DIST      = "/var/task/frontend_dist"
     }
   }
 
@@ -201,7 +200,7 @@ resource "aws_cognito_user_pool" "users" {
   auto_verified_attributes = ["email"]
 
   admin_create_user_config {
-    allow_admin_create_user_only = true # no public sign-up: only the user Terraform creates below
+    allow_admin_create_user_only = true # no public sign-up: you invite people (scripts/aws-add-user.sh)
 
     invite_message_template {
       email_subject = "Your LeetCode Reps sign-in"
@@ -255,7 +254,7 @@ resource "aws_cognito_user_pool_client" "web" {
   }
 }
 
-resource "aws_cognito_user" "owner" { # Cognito emails you a temporary password
+resource "aws_cognito_user" "owner" { # you; Cognito emails you a temporary password. Others: aws-add-user.sh
   user_pool_id = aws_cognito_user_pool.users.id
   username     = var.owner_email
   attributes = {
@@ -267,14 +266,10 @@ resource "aws_cognito_user" "owner" { # Cognito emails you a temporary password
 
 # ---------------------------------------------------------------- reminders
 
+# One topic for everyone. Subscriptions aren't in Terraform: each user creates their own
+# from the app, with a filter policy so they only receive messages tagged with their id.
 resource "aws_sns_topic" "reminders" {
   name = "${var.name}-reminders"
-}
-
-resource "aws_sns_topic_subscription" "email" { # AWS emails you a link to confirm this once
-  topic_arn = aws_sns_topic.reminders.arn
-  protocol  = "email"
-  endpoint  = var.owner_email
 }
 
 resource "aws_scheduler_schedule" "daily" {

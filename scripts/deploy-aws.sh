@@ -55,10 +55,12 @@ else
   terraform -chdir=infra apply -input=false
 fi
 
-echo "==> [4/5] Loading your data (first deploy only; later runs skip this)"
+echo "==> [4/5] Data setup (only acts when needed: first deploy, or moving old data to your account)"
 $PIP install -q -r backend/requirements.txt -r backend/requirements-aws.txt
 TABLE="$(terraform -chdir=infra output -raw table_name)"
-(cd backend && .venv/bin/python -m app.cloud_admin bootstrap --table "$TABLE")
+POOL="$(terraform -chdir=infra output -raw user_pool_id)"
+OWNER="$(terraform -chdir=infra output -raw owner_email)"
+(cd backend && .venv/bin/python -m app.cloud_admin setup --table "$TABLE" --user-pool "$POOL" --owner-email "$OWNER")
 
 echo "==> [5/5] Smoke test"
 URL="$(terraform -chdir=infra output -raw app_url)"
@@ -73,9 +75,9 @@ Done. Open: $URL
 
 First time only:
   1. Check your email for "Your LeetCode Reps sign-in" (temporary password), then sign in.
-  2. Check your email for "AWS Notification - Subscription Confirmation" and click Confirm,
-     or the daily reminder emails won't arrive.
-  3. In the app, Schedule tab: copy the Google Calendar subscription link.
+  2. Schedule tab: turn on email reminders, then click Confirm in the email AWS sends.
+  3. Schedule tab: copy your Google Calendar subscription link.
 
-Logs:  aws logs tail /aws/lambda/$(terraform -chdir=infra output -raw api_function) --follow
+Invite someone:  bash scripts/aws-add-user.sh friend@example.com
+Logs:            aws logs tail /aws/lambda/$(terraform -chdir=infra output -raw api_function) --follow
 MSG

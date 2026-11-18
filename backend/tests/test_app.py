@@ -15,6 +15,7 @@ from app import main
 from app.db import SEED_DIR, get_store, init_db
 from app.scheduler import next_step
 from app.store import DynamoStore, SqlStore
+from app.users import get_claims
 from app.sync import sync_all
 
 T0 = date(2026, 10, 22)
@@ -63,10 +64,18 @@ def client(request, tmp_path, monkeypatch):
         restart = lambda: None  # on AWS nothing re-syncs on start; data simply persists
         cleanup = lambda: None
 
+    # Who is signed in. SQLite = your Mac: no login, user "local". DynamoDB = AWS: the
+    # claims API Gateway would pass on from a verified Cognito token.
+    who = {"claims": None if mode == "sqlite" else {"sub": "user-a", "email": "a@example.com"}}
+
+    def sign_in(sub, email):
+        who["claims"] = {"sub": sub, "email": email}
+
     main.app.dependency_overrides[get_store] = _store
     main.app.dependency_overrides[main.today] = lambda: clock["t"]
+    main.app.dependency_overrides[get_claims] = lambda: who["claims"]
     c = TestClient(main.app)
-    c.clock, c.mode, c.restart = clock, mode, restart
+    c.clock, c.mode, c.restart, c.sign_in = clock, mode, restart, sign_in
     yield c
     main.app.dependency_overrides.clear()
     cleanup()
@@ -206,18 +215,58 @@ def test_stats_and_history(client):
     hist = client.get("/api/problems/15/attempts").json()
     assert [a["rating"] for a in hist] == ["good", "hard"] and hist[1]["notes"] == "missed dup skip"
     p = client.post("/api/problems/15/reset").json()
-    assert p["status"] == "new" and len(client.get("/api/problems/15/attempts").json()) == 2
+    assert p["status"] == "new" and p["reps"] == 0 and len(client.get("/api/problems/15/attempts").json()) == 2
+    assert client.get("/api/stats").json()["started"] == 0
 
 
-def test_calendar_feed_needs_token(client, monkeypatch):
-    client.post("/api/problems/1/attempts", json={"rating": "good"})
-    assert client.get("/feed/anything.ics").status_code == 404  # no token configured
-    monkeypatch.setattr(main, "CALENDAR_TOKEN", "s3cret-token")
+def test_each_user_has_own_progress(client):
+    client.sign_in("user-a", "a@example.com")
+    client.post("/api/problems/1/attempts", json={"rating": "good", "notes": "A's note"})
+    client.sign_in("user-b", "b@example.com")
+    two_sum = next(p for p in client.get("/api/problems").json() if p["id"] == 1)
+    assert two_sum["status"] == "new" and two_sum["reps"] == 0  # B sees nothing of A's
+    assert client.get("/api/problems/1/attempts").json() == []
+    assert client.get("/api/stats").json()["reviewed_today"] == 0
+    client.post("/api/problems/1/attempts", json={"rating": "again"})
+    client.post("/api/problems/20/attempts", json={"rating": "easy"})
+    assert client.get("/api/stats").json()["started"] == 2
+
+    client.sign_in("user-a", "a@example.com")
+    st = client.get("/api/stats").json()
+    assert st["started"] == 1 and st["reviewed_today"] == 1
+    assert [a["notes"] for a in client.get("/api/problems/1/attempts").json()] == ["A's note"]
+    # the question lists are shared: a problem B adds shows up for A
+    client.sign_in("user-b", "b@example.com")
+    client.post("/api/problems", json={"number": 9100, "title": "Shared Problem", "difficulty": "Easy"})
+    client.sign_in("user-a", "a@example.com")
+    assert any(p["id"] == 9100 and p["status"] == "new" for p in client.get("/api/problems").json())
+
+
+def test_calendar_feed_is_per_user(client, monkeypatch):
     monkeypatch.setattr(main, "APP_URL", "https://example.test")
-    assert client.get("/feed/wrong.ics").status_code == 404
-    r = client.get("/feed/s3cret-token.ics")
-    assert r.status_code == 200 and "LeetCode redo: #1 Two Sum" in r.text
-    assert client.get("/api/settings").json()["calendar_feed_url"] == "https://example.test/feed/s3cret-token.ics"
+    client.sign_in("user-a", "a@example.com")
+    client.post("/api/problems/1/attempts", json={"rating": "good"})
+    url_a = client.get("/api/me").json()["calendar_feed_url"]
+    assert url_a.startswith("https://example.test/feed/") and url_a.endswith(".ics")
+    path_a = url_a.replace("https://example.test", "")
+    client.sign_in("user-b", "b@example.com")
+    client.post("/api/problems/20/attempts", json={"rating": "good"})
+    path_b = client.get("/api/me").json()["calendar_feed_url"].replace("https://example.test", "")
+    assert path_a != path_b
+
+    a, b = client.get(path_a).text, client.get(path_b).text
+    assert "#1 Two Sum" in a and "#20 Valid Parentheses" not in a
+    assert "#20 Valid Parentheses" in b and "#1 Two Sum" not in b
+    assert client.get("/feed/" + "x" * 40 + ".ics").status_code == 404   # unknown secret
+    assert client.get("/feed/short.ics").status_code == 404               # malformed, never hits the database
+
+    new = client.post("/api/me/calendar-link").json()["calendar_feed_url"].replace("https://example.test", "")
+    assert new != path_b and client.get(path_b).status_code == 404 and client.get(new).status_code == 200
+
+
+def test_reminders_unavailable_locally(client):
+    assert client.get("/api/me").json()["reminders"] == "unavailable"
+    assert client.post("/api/me/reminders", json={"on": True}).status_code == 409
 
 
 def test_config_json(client, monkeypatch):

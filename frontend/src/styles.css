@@ -169,3 +169,8 @@ input:disabled { opacity: .55; }
 /* calendar feed */
 .copyfield { display: flex; gap: 8px; margin-top: 10px; }
 .copyfield input { flex: 1 1 auto; font: 12px var(--f-mono); min-width: 0; }
+
+/* account */
+.who { display: inline-flex; align-items: flex-end; gap: 8px; font-size: 12px; color: var(--muted); }
+.danger.small { font-size: 12px; margin: 8px 0 0; }
+.calbox h2 .pill { font-family: var(--f-body); font-size: 11px; }

@@ -1,14 +1,25 @@
 """Data model.
 
-Problem      one row per LeetCode problem, plus your review state for it
-CompanyRank  where a problem sits in one company's frequency list for one
-             time window (e.g. Meta / 3m / rank 1). A problem can have many.
-Attempt      one row per time you solved a problem
+Shared by everyone (the question lists):
+    Problem      one row per LeetCode problem: title, links, difficulty, topic
+    CompanyRank  where a problem sits in one company's list for one time window
+                 (e.g. Meta / 3m / rank 1). A problem can have many.
+
+Per user (each person's own practice):
+    Progress     your review state for one problem: step, due date, counts.
+                 No row yet = you haven't started that problem.
+    Attempt      one row per time you rated a problem
+    User         who you are: email, calendar-feed secret, reminder email status
+
+On your Mac there is one user, "local". On AWS the user id is the Cognito "sub",
+a permanent id Cognito gives each account.
 """
 from datetime import date
 from typing import Optional
 
 from sqlmodel import Field, SQLModel, UniqueConstraint
+
+LOCAL_USER = "local"
 
 
 class Problem(SQLModel, table=True):
@@ -21,13 +32,6 @@ class Problem(SQLModel, table=True):
     topic: str
     acceptance: Optional[float] = None
 
-    # review state (company-independent: solving it counts everywhere)
-    step: int = -1  # -1 = never reviewed
-    reps: int = 0
-    lapses: int = 0
-    due_date: Optional[date] = None
-    last_reviewed: Optional[date] = None
-
 
 class CompanyRank(SQLModel, table=True):
     __table_args__ = (UniqueConstraint("company", "window", "problem_id"),)
@@ -38,14 +42,32 @@ class CompanyRank(SQLModel, table=True):
     problem_id: int = Field(foreign_key="problem.id", index=True)
 
 
+class Progress(SQLModel, table=True):
+    user_id: str = Field(primary_key=True)
+    problem_id: int = Field(primary_key=True, foreign_key="problem.id")
+    step: int = -1  # index into scheduler.STEPS_DAYS; -1 = never reviewed
+    reps: int = 0
+    lapses: int = 0
+    due_date: Optional[date] = None
+    last_reviewed: Optional[date] = None
+
+
 class Attempt(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: str = Field(default=LOCAL_USER, index=True)
     problem_id: int = Field(foreign_key="problem.id", index=True)
     reviewed_on: date
     rating: str
     minutes: Optional[int] = None
     notes: Optional[str] = None
     next_due: date
+
+
+class User(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    email: Optional[str] = None
+    feed_token: Optional[str] = Field(default=None, index=True, unique=True)
+    reminder_subscription: Optional[str] = None  # SNS subscription ARN (AWS only)
 
 
 class AttemptIn(SQLModel):

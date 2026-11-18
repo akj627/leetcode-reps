@@ -14,15 +14,13 @@ from typing import List
 
 from .clock import today
 from .db import open_store
-from .models import Problem
+from .models import LOCAL_USER, Problem
 
 APP_URL = "http://localhost:8000"
 
 
 def due_problems() -> List[Problem]:
-    t = today()
-    return sorted((p for p in open_store().all_problems() if p.due_date and p.due_date <= t),
-                  key=lambda p: (p.due_date, p.id))
+    return open_store().due_problems(LOCAL_USER, today())
 
 
 def notify(title: str, body: str) -> None:

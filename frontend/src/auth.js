@@ -11,9 +11,11 @@
 //   3. We trade the code plus the original verifier for tokens (exchange()).
 //      Cognito checks hash(verifier) == challenge, which proves this browser
 //      started the login. No client secret ever lives in the browser.
-//   4. Every /api call carries "Authorization: Bearer <access token>".
-//      API Gateway verifies it before the request reaches Lambda.
-//   5. The access token lasts 1 hour; the refresh token quietly gets a new one.
+//   4. Every /api call carries "Authorization: Bearer <ID token>".
+//      API Gateway verifies it before the request reaches Lambda. We send the ID
+//      token rather than the access token because it carries your email, which the
+//      app needs for your reminder emails; API Gateway accepts either.
+//   5. Tokens last 1 hour; the refresh token quietly gets new ones.
 
 let cfg = null; // { domain, client_id } or null when there's no login (local)
 const TOKENS = "lcr.tokens";
@@ -107,7 +109,7 @@ export async function authHeaders() {
   if (Date.now() > t.expires_at) {
     try { t = await refresh(t); } catch { clearTokens(); await login(); return {}; }
   }
-  return { Authorization: `Bearer ${t.access_token}` };
+  return { Authorization: `Bearer ${t.id_token}` };
 }
 
 /** API Gateway said 401: the token was rejected. Start a fresh sign-in. */

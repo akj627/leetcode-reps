@@ -94,14 +94,17 @@ The rating buttons show the resulting interval before you click. The logic is in
 
 ## Deploy to AWS
 
-Serverless, so it costs close to nothing at one person's usage. The local app keeps
-working exactly as before; the AWS copy has its own data.
+Serverless, so it costs close to nothing for a handful of users. **Several people can
+use it:** the question lists are shared, and each person has their own progress,
+history, calendar link and reminder email. The local app keeps working exactly as
+before (as the single user "local"); the AWS copy has its own data.
 
 ```
 Browser ─▶ API Gateway ─┬─ /api/*   Cognito login checked ─┐
-                        ├─ /feed/*  secret calendar link   ├─▶ Lambda (FastAPI) ─▶ DynamoDB
+                        ├─ /feed/*  each user's secret     ├─▶ Lambda (FastAPI) ─▶ DynamoDB
+                        │           calendar link          │
                         └─ the web page                    ┘
-EventBridge Scheduler (daily) ─▶ Lambda (remind) ─▶ SNS ─▶ email
+EventBridge Scheduler (daily) ─▶ Lambda (remind) ─▶ SNS ─▶ each user's email
 ```
 
 **You need:** an AWS account with the CLI logged in (`aws configure`), Terraform
@@ -113,31 +116,49 @@ bash scripts/deploy-aws.sh                               # every update after th
 ```
 
 The script builds the UI, packages the Lambda code for arm64, shows you Terraform's
-plan (type `yes`), then copies your question lists and your progress from
-`backend/data/reps.db` into DynamoDB. That copy happens on the first deploy only.
+plan (type `yes`), then runs the data setup. On the first deploy that loads the
+question lists and copies your local progress (`backend/data/reps.db`) into **your**
+account. If the table holds data from the earlier single-user version, it moves that
+into your account instead. Later runs find nothing to do.
 
-After the first deploy:
-1. **Sign in:** Cognito emails you a temporary password. Open the printed URL, sign in,
-   and choose a new password.
-2. **Confirm reminders:** AWS emails "Subscription Confirmation". Click Confirm, or the
-   daily email won't arrive.
-3. **Google Calendar:** in the app's Schedule tab, copy the subscription link, then in
-   Google Calendar choose **Other calendars + → From URL**. Treat the link like a
-   password.
+### Signing in
+The app opens Cognito's sign-in page. Your **username is your email**; the password
+starts as the temporary one Cognito emails you ("Your LeetCode Reps sign-in", from
+no-reply@verificationemail.com), and you choose your own the first time. Lost it, or
+older than 7 days?
+`aws cognito-idp admin-create-user --message-action RESEND --user-pool-id "$(terraform -chdir=infra output -raw user_pool_id)" --username you@example.com`
 
+### Inviting people
+```bash
+bash scripts/aws-add-user.sh friend@example.com
+```
+There's no public sign-up: only people you invite can sign in. They get the same email
+with a temporary password, and start with a clean slate.
+
+### Each person, on the Schedule tab
+- **Email reminders → Turn on.** AWS emails a "Subscription Confirmation"; clicking
+  Confirm in it is required (that's SNS's rule, so nobody can be signed up for email
+  they didn't ask for). After that: one email each morning when something is due.
+- **Google Calendar link:** copy it, then in Google Calendar choose **Other calendars +
+  → From URL**. It's private to that person; if it leaks, **Make a new link**.
+
+### Running it
 **Settings** live in `infra/terraform.tfvars`: `timezone` (default America/New_York) and
 `reminder_time` (default 08:00). Change them, then run the deploy script again.
 
-**Question lists on AWS:** **+ Add problem** in the cloud app saves to DynamoDB, not to
-the JSON files. To push edited JSON files to AWS:
+**Question lists are shared.** **+ Add problem** in the cloud app saves to DynamoDB (not
+to the JSON files) and everyone sees it. To push edited JSON files to AWS:
 `cd backend && .venv/bin/python -m app.cloud_admin import-seed --table leetcode-reps`.
-That replaces each company's lists in the cloud with the ones in `seed/`; progress is untouched.
+That replaces each company's lists in the cloud with the ones in `seed/`; nobody's
+progress changes.
+
+**Who's using it:** `cd backend && .venv/bin/python -m app.cloud_admin status --table leetcode-reps`
 
 **Logs:** `aws logs tail /aws/lambda/leetcode-reps-api --follow`
 
 **Remove it all:** `bash scripts/destroy-aws.sh` (asks you to type `delete`; this also
-deletes the cloud progress).
+deletes everyone's cloud progress).
 
-**Cost:** expect $0–1 a month. Lambda, API Gateway, DynamoDB on-demand, Cognito (under
-10,000 users) and SNS email are all billed per use. API Gateway is capped at 10 requests
-a second, so a leaked URL can't run up a bill.
+**Cost:** expect $0–1 a month for a few users. Lambda, API Gateway, DynamoDB on-demand,
+Cognito (free under 10,000 users) and SNS email (first 1,000 a month free) are billed per
+use. API Gateway is capped at 10 requests a second, so a leaked URL can't run up a bill.

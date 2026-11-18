@@ -1,5 +1,9 @@
-"""Daily reminder on AWS: EventBridge Scheduler runs this every morning. If anything
-is due, it publishes one message to an SNS topic, and SNS emails it to you.
+"""Daily reminder on AWS: EventBridge Scheduler runs this every morning.
+
+For every user who turned reminders on, it works out what's due for them and
+publishes one SNS message tagged with their user id. Each user's email
+subscription has a filter for their own id, so SNS delivers every message to
+exactly one person (see notify.py).
 
 The email holds problem names and links but no topics, so it doesn't hint at
 the approach.
@@ -7,6 +11,7 @@ the approach.
 import os
 from typing import List
 
+from . import notify
 from .clock import today
 from .models import Problem
 from .store import DynamoStore
@@ -19,20 +24,19 @@ def build_message(due: List[Problem]) -> str:
     for p in due:
         lines.append(f"#{p.id} {p.title} ({p.difficulty})")
         lines.append(f"  {p.leetcode_url}")
-    lines += ["", "Solve each from scratch, then rate it in LeetCode Reps:", APP_URL or "(app URL not set)"]
+    lines += ["", "Solve each from scratch, then rate it in LeetCode Reps:", APP_URL or "(app URL not set)",
+              "", "To stop these emails, turn reminders off on the app's Schedule tab."]
     return "\n".join(lines)
 
 
 def handler(event=None, context=None) -> dict:
-    t = today()
-    due = sorted((p for p in DynamoStore.from_env().all_problems() if p.due_date and p.due_date <= t),
-                 key=lambda p: (p.due_date, p.id))
-    if not due:
-        return {"due": 0, "sent": False}
-    import boto3
-    boto3.client("sns").publish(
-        TopicArn=os.environ["REMINDER_TOPIC_ARN"],
-        Subject=f"LeetCode Reps: {len(due)} due today",
-        Message=build_message(due),
-    )
-    return {"due": len(due), "sent": True}
+    store, t = DynamoStore.from_env(), today()
+    sent = 0
+    for user in store.all_users():
+        if not user.reminder_subscription:
+            continue
+        due = store.due_problems(user.id, t)
+        if due:
+            notify.publish(user.id, f"LeetCode Reps: {len(due)} due today", build_message(due))
+            sent += 1
+    return {"emails": sent}

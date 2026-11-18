@@ -10,7 +10,7 @@ data "aws_iam_policy_document" "lambda_assume" {
   }
 }
 
-# --- api function: read and write the table
+# --- api function: read and write the table; manage each user's reminder subscription
 
 resource "aws_iam_role" "api" {
   name               = "${var.name}-api"
@@ -27,6 +27,14 @@ data "aws_iam_policy_document" "api" {
     actions = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem",
     "dynamodb:Query", "dynamodb:BatchWriteItem"]
     resources = [aws_dynamodb_table.reps.arn]
+  }
+  statement {
+    actions   = ["sns:Subscribe"]
+    resources = [aws_sns_topic.reminders.arn]
+  }
+  statement { # a subscription's ARN is the topic's ARN plus ":<id>"
+    actions   = ["sns:Unsubscribe", "sns:GetSubscriptionAttributes"]
+    resources = ["${aws_sns_topic.reminders.arn}:*"]
   }
 }
 

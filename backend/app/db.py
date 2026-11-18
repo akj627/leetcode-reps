@@ -8,6 +8,7 @@ Environment variables:
     DATA_DIR      folder for reps.db (default backend/data)
 """
 import os
+import shutil
 from pathlib import Path
 from typing import Iterator, Optional
 
@@ -40,12 +41,56 @@ def get_engine():
     return _engine
 
 
+def migrate_legacy_sqlite(eng) -> bool:
+    """One-time upgrade of a reps.db from before multi-user support.
+
+    Back then the problem table also held your progress (step, reps, due_date...).
+    Now progress lives in its own table, one row per user and problem. This copies
+    the file to reps.db.before-multiuser.bak, rebuilds the problem table without
+    the progress columns, moves your progress to user "local", and tags existing
+    attempts as "local". Runs once: afterwards the old columns are gone.
+    """
+    from sqlalchemy import inspect
+
+    if eng.url.get_backend_name() != "sqlite":
+        return False
+    insp = inspect(eng)
+    if "problem" not in insp.get_table_names() or "reps" not in {c["name"] for c in insp.get_columns("problem")}:
+        return False
+
+    db_file = eng.url.database
+    if db_file and db_file != ":memory:" and Path(db_file).exists():
+        shutil.copy2(db_file, f"{db_file}.before-multiuser.bak")
+
+    from . import models  # noqa: F401
+    with eng.begin() as c:
+        # legacy_alter_table: rename only this table, without rewriting other tables'
+        # foreign keys to point at the old name
+        c.exec_driver_sql("PRAGMA legacy_alter_table=ON")
+        c.exec_driver_sql("ALTER TABLE problem RENAME TO problem_old")
+    SQLModel.metadata.create_all(eng)  # the new problem, progress and user tables
+    with eng.begin() as c:
+        c.exec_driver_sql(
+            "INSERT INTO problem (id, title, slug, leetcode_url, neetcode_url, difficulty, topic, acceptance) "
+            "SELECT id, title, slug, leetcode_url, neetcode_url, difficulty, topic, acceptance FROM problem_old")
+        c.exec_driver_sql(
+            "INSERT INTO progress (user_id, problem_id, step, reps, lapses, due_date, last_reviewed) "
+            "SELECT 'local', id, step, reps, lapses, due_date, last_reviewed FROM problem_old WHERE reps > 0")
+        if "attempt" in insp.get_table_names() and "user_id" not in {col["name"] for col in insp.get_columns("attempt")}:
+            c.exec_driver_sql("ALTER TABLE attempt ADD COLUMN user_id VARCHAR NOT NULL DEFAULT 'local'")
+            c.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_attempt_user_id ON attempt (user_id)")
+        c.exec_driver_sql("DROP TABLE problem_old")
+    return True
+
+
 def init_db(eng=None, seed_dir: Path = SEED_DIR) -> None:
-    """SQL mode startup: create tables, then sync the JSON question lists into them."""
+    """SQL mode startup: upgrade an old database if needed, create tables, then sync
+    the JSON question lists into them."""
     from . import models  # noqa: F401  (register tables)
     from .sync import sync_all
 
     eng = eng or get_engine()
+    migrate_legacy_sqlite(eng)
     SQLModel.metadata.create_all(eng)
     with Session(eng) as s:
         sync_all(SqlStore(s), seed_dir)
@@ -66,5 +111,6 @@ def open_store(eng=None) -> Store:
         return DynamoStore.from_env()
     from . import models  # noqa: F401
     eng = eng or get_engine()
+    migrate_legacy_sqlite(eng)
     SQLModel.metadata.create_all(eng)
     return SqlStore(Session(eng))

@@ -3,4 +3,4 @@
 -r requirements-aws.txt
 pytest>=8
 httpx>=0.27
-moto[dynamodb,sns]>=5
+moto[dynamodb,sns,cognitoidp]>=5

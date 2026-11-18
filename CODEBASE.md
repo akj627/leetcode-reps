@@ -23,13 +23,14 @@ Every file mentioned is small enough to read in one sitting.
 
 Two kinds of data, kept apart on purpose:
 
-| Kind | Lives in | Who changes it | Survives |
+| Kind | Lives in | Who changes it | Shared? |
 |---|---|---|---|
-| **Question lists**: titles, links, difficulty, topic, company ranks | `backend/seed/problems.json`, `backend/seed/companies/*.json` | You (by hand or via **+ Add problem**) | Restarts; it's the source of truth |
-| **Your progress**: ratings, next due date, attempt history, notes | `backend/data/reps.db` (SQLite) | The app, when you rate a problem | Everything; back up this file |
+| **Question lists**: titles, links, difficulty, topic, company ranks | `backend/seed/problems.json`, `backend/seed/companies/*.json` (copied into the database on start) | You (by hand or via **+ Add problem**) | Yes, everyone sees the same lists |
+| **Progress**: ratings, next due date, attempt history, notes | `backend/data/reps.db` (SQLite) locally; DynamoDB on AWS | The app, when someone rates a problem | No, each user has their own |
 
-On every start the app copies the question lists from JSON into the database.
-It never overwrites progress columns, so you can edit JSON freely.
+On your Mac there's no login, so there's one user, `"local"`. On AWS each Cognito
+account is a user, identified by its Cognito id (the `sub` claim). Editing the JSON
+never touches anyone's progress.
 
 ## Reading order
 
@@ -70,24 +71,29 @@ before you click. Keep the two in sync.
 SQLModel is Pydantic and SQLAlchemy in one: each class is both a database table
 and a typed object (a C# entity class plus its DTO).
 
-- **`Problem`**: one row per LeetCode problem, keyed by its LeetCode number.
-  The first half is catalog data (title, slug, links, difficulty, topic). The
-  second half is your progress (`step`, `reps`, `lapses`, `due_date`,
-  `last_reviewed`). Progress is per problem, not per company, so solving Two Sum
-  counts for Meta and Robinhood alike.
+- **`Problem`** (shared): one row per LeetCode problem, keyed by its LeetCode number:
+  title, slug, links, difficulty, topic.
 - **`CompanyRank`**: "problem X is rank N on company C's list W", e.g. Meta /
   3m / #1. This is what makes the app company-agnostic: a company is just a value
   in this table.
-- **`Attempt`**: one row each time you rate a problem, holding the date, rating,
-  minutes, notes and the due date it produced. History is append-only.
+- **`Progress`** (per user): one user's review state for one problem, keyed by
+  `(user_id, problem_id)`: `step`, `reps`, `lapses`, `due_date`, `last_reviewed`. No
+  row means that user hasn't started the problem. Progress is per problem, not per
+  company, so solving Two Sum counts for Meta and Robinhood alike.
+- **`Attempt`** (per user): one row each time someone rates a problem, holding the
+  date, rating, minutes, notes and the due date it produced. History is append-only.
+- **`User`**: email, the secret for that user's calendar link (`feed_token`), and their
+  reminder-email subscription on AWS.
 - **`AttemptIn`, `ProblemIn`**: request bodies only (no `table=True`), the same
   idea as request DTOs.
 
 ### `store.py`: one interface, two databases
 
-Every read and write goes through a `Store`: `all_problems`, `get_problem`,
-`save_problem`, `all_ranks`, `replace_company`, `add_attempt`, `attempts_for`,
-`count_attempts_on`. There are two implementations:
+Every read and write goes through a `Store`. The shared methods (`all_problems`,
+`get_problem`, `save_problem`, `all_ranks`, `replace_company`) take no user; everything
+else takes a user id (`all_progress`, `get_progress`, `save_progress`,
+`delete_progress`, `add_attempt`, `attempts_for`, `count_attempts_on`, `due_problems`),
+plus `get_user`, `save_user`, `user_by_feed_token`, `all_users`. Two implementations:
 
 - **`SqlStore`** wraps a SQLModel session. Used on your Mac.
 - **`DynamoStore`** talks to one DynamoDB table. Used on AWS.
@@ -101,10 +107,16 @@ by their keys, so every read the app makes is one Query on one key:
 
 | PK | SK | Item |
 |---|---|---|
-| `PROBLEM` | `000001` | One problem: catalog and progress |
-| `RANK` | `Meta#3m#000001` | One row of one company list |
-| `ATTEMPT#1` | `2026-11-12#1731400000000` | One rating of problem #1 |
-| `DAY` | `2026-11-12` | How many ratings that day (an atomic `ADD` counter) |
+| `PROBLEM` | `000001` | One problem (shared) |
+| `RANK` | `Meta#3m#000001` | One row of one company list (shared) |
+| `PROGRESS#<user>` | `000001` | One user's progress on problem #1 |
+| `ATTEMPT#<user>#1` | `2026-11-12#1731400000000` | One rating of problem #1 by that user |
+| `DAY#<user>` | `2026-11-12` | How many ratings that user made that day (an atomic `ADD` counter) |
+| `USER` | `<user>` | Email, calendar secret, reminder subscription |
+| `FEED` | `<calendar secret>` | Which user a calendar link belongs to, so the feed is one lookup |
+
+Putting the user id in the partition key is what keeps people apart: loading "my
+progress" is one Query on `PROGRESS#<my id>`, and it physically can't return anyone else's.
 
 Two DynamoDB details worth knowing: numbers come back as `Decimal`, never `float`,
 so `_num()` converts them, and dates are stored as ISO strings.
@@ -118,6 +130,10 @@ so `APP_TIMEZONE=America/New_York` keeps 9 PM in New Jersey from counting as tom
 - `DATABASE_URL` defaults to `sqlite:///backend/data/reps.db`.
 - `init_db()` (local only) creates missing tables, then calls `sync_all()` to load the
   JSON. It runs at startup through FastAPI's `lifespan` hook in `main.py`.
+- `migrate_legacy_sqlite()` upgrades a `reps.db` from before multi-user support, once:
+  it backs the file up to `reps.db.before-multiuser.bak`, moves the progress columns out
+  of the problem table into `progress` (as user `"local"`), and tags old attempts the
+  same way. A classic SQLite move: rename the old table, create the new one, copy, drop.
 - `STORAGE` (`sqlite` or `dynamodb`) picks the store. `get_engine()` creates the SQL
   engine only on first use, so AWS never touches SQLite or the disk.
 - `get_store()` is a FastAPI *dependency*: each request gets its own Store, closed when
@@ -146,6 +162,22 @@ Writing (used by **+ Add problem**):
 - `_write_json()` writes to a temp file and renames it, so a crash can't leave
   half a file.
 
+### `users.py`: who is asking
+`current_user` is a FastAPI dependency every `/api` route takes. On AWS, API Gateway
+has already verified the Cognito token and passes its claims along in the Lambda
+event; Mangum exposes the event as `request.scope["aws.event"]`, and `get_claims()`
+reads `sub` and `email` from it. The code doesn't re-check the token, because a request
+without a valid one is stopped by API Gateway and never reaches Lambda. Locally there
+are no claims, so the user is `"local"`. A user's first request creates their `User`
+row and their calendar secret.
+
+### `notify.py`: reminder emails (AWS)
+One SNS topic for everybody. Turning reminders on calls `subscribe()`, which creates
+an email subscription with a **filter policy** `{"user_id": ["<their id>"]}`. The
+daily job publishes one message per user, tagged with that id, and SNS delivers it
+only to the matching subscription. SNS makes each person click a confirmation link
+first, so the app can't sign anyone up for email they didn't ask for.
+
 ### `main.py`: the API
 
 Helpers at the top:
@@ -153,9 +185,11 @@ Helpers at the top:
   clock forward a day.
 - `rank_map()` loads all ranks once into `{problem_id: {company: {window: rank}}}`
   so the routes don't query per problem.
-- `serialize()` turns a `Problem` into the JSON the UI uses, adding `ranks`,
+- `card()` combines a shared `Problem` with one user's `Progress` into the single
+  object the UI shows, and `serialize()` turns that into JSON, adding `ranks`,
   `status` (`new` / `due` / `scheduled`), `interval_days` and a ready-made
-  `calendar_link`.
+  `calendar_link`. So the UI's data shape didn't change when progress moved out of
+  the problem table.
 
 Routes:
 
@@ -172,10 +206,12 @@ Routes:
 | `POST /api/problems/{id}/reset` | Clears the schedule; history stays |
 | `POST /api/companies` | Load a whole company file at once |
 | `GET /api/calendar.ics?days=30` | Calendar file for Google Calendar import |
-| `GET /api/settings` | The calendar feed link (only set on AWS) |
+| `GET /api/me` | You: email, your calendar link, reminder status (`off` / `pending` / `on`) |
+| `POST /api/me/reminders` | `{"on": true}` subscribes your email (AWS); `false` unsubscribes |
+| `POST /api/me/calendar-link` | New calendar secret; the old link stops working |
 | `GET /api/health` | Returns `ok` (no login needed on AWS) |
 | `GET /config.json` | Tells the page whether to sign in, and where (no login) |
-| `GET /feed/{secret}.ics` | Google Calendar subscription; the secret in the link is the password |
+| `GET /feed/{secret}.ics` | One user's Google Calendar subscription; the secret says whose |
 | `GET /*` | Serves the built React app from `frontend/dist` |
 
 The interactive API docs at http://localhost:8000/docs come free from FastAPI.
@@ -245,11 +281,13 @@ list appears without a refresh.
 
 1. `ReviewCard` → `api.rate(1, {rating: "good", minutes: 12})`
 2. → `POST /api/problems/1/attempts`
-3. → `record_attempt()` in `main.py` loads Problem #1 and calls
+3. → `record_attempt()` in `main.py` gets the current user from `current_user`, loads
+   that user's `Progress` for #1 (a fresh one if they haven't started it), and calls
    `schedule(step=-1, "good", today)` → `(0, tomorrow)`.
-4. It updates `step`, `due_date`, `last_reviewed` and `reps`, inserts an
-   `Attempt`, and commits to SQLite.
-5. It returns `serialize(problem)`, which now includes a `calendar_link` for tomorrow.
+4. It updates `step`, `due_date`, `last_reviewed` and `reps`, inserts an `Attempt`
+   for that user, and commits.
+5. It returns the problem combined with the new progress, now including a
+   `calendar_link` for tomorrow.
 6. `App.onRated` swaps the problem into state and shows the toast with
    **+ Add to Google Calendar**.
 
@@ -260,14 +298,16 @@ folder, so your data is never touched. Its `client` fixture is parametrized: **e
 test runs twice**, once on in-memory SQLite and once on DynamoDB faked by
 [moto](https://github.com/getmoto/moto). If both pass, the two stores behave the same.
 The fixture also freezes "today", which lets a test rate a problem, jump a day ahead,
-and check it's due.
+and check it's due, and it has `client.sign_in(sub, email)` to switch users, which is
+how `test_each_user_has_own_progress` proves two people's data stays apart.
 
-`backend/tests/test_aws.py` covers the AWS-only pieces: a real API Gateway event
-pushed through the Lambda handler, the reminder email, and the one-time copy of your
-local progress to DynamoDB.
+`backend/tests/test_aws.py` covers the AWS-only pieces: real API Gateway events with
+Cognito claims pushed through the Lambda handler, the reminder subscription and its
+filter policy, one reminder per user, and both data moves into your account (an old
+local `reps.db`, and data from the single-user AWS version).
 
 ```bash
-cd backend && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest -q   # 28 tests
+cd backend && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest -q   # 35 tests
 ```
 
 ## Where to make common changes
@@ -278,7 +318,7 @@ cd backend && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest 
 | Add a company | A new file in `seed/companies/`, or **+ Add problem** |
 | Fix a title or link | `seed/problems.json`, then restart |
 | Change the reminder time | `scripts/install-mac-reminder.sh 7 30`; for calendar events, `REMINDER_TIME=07:30` |
-| Add a field to problems | `Problem` in `models.py`, `upsert_problems` in `sync.py`, then the UI. SQLite won't add a column to an existing table, so either add it by hand or recreate `reps.db` |
+| Add a field to problems | `Problem` in `models.py`, `upsert_problems` in `sync.py`, then the UI. SQLite won't add a column to an existing table, so add a step to `migrate_legacy_sqlite`-style code in `db.py` |
 | Add an API route | A function with `@app.get/post` in `main.py`, plus a line in `api.js` |
 
 ## The AWS version
@@ -291,33 +331,38 @@ Same scheduler, routes and UI. These files make it run on AWS:
 | `infra/iam.tf` | Permissions: each function can do exactly what its code does |
 | `infra/variables.tf`, `outputs.tf` | Settings in (your email, time zone, reminder time) and results out (the URL) |
 | `backend/app/lambda_handler.py` | Lambda entry points. Mangum turns API Gateway's event into a normal FastAPI request |
-| `backend/app/remind_cloud.py` | The daily reminder: finds what's due and publishes one SNS message, which SNS emails to you |
-| `backend/app/cloud_admin.py` | Run from your Mac: first-time data load (`bootstrap`), pushing edited JSON (`import-seed`), `status` |
+| `backend/app/users.py`, `notify.py` | Who's signed in; per-user reminder subscriptions |
+| `backend/app/remind_cloud.py` | The daily reminder: for each user with reminders on, finds what's due and publishes one SNS message tagged with their id |
+| `backend/app/cloud_admin.py` | Run from your Mac: data setup on deploy (`setup`), inviting people (`add-user`), pushing edited JSON (`import-seed`), `status` |
 | `frontend/src/auth.js` | Cognito sign-in in the browser |
-| `scripts/deploy-aws.sh`, `destroy-aws.sh` | Build, package, `terraform apply`, load data, smoke test; and tear-down |
+| `scripts/deploy-aws.sh`, `aws-add-user.sh`, `destroy-aws.sh` | Build, package, `terraform apply`, data setup, smoke test; inviting people; tear-down |
 
 ### A request on AWS, end to end
 1. The browser loads the page from API Gateway's `$default` route (no login), then fetches
    `/config.json`. It sees Cognito settings, so `auth.js` sends you to Cognito to sign in.
-2. Back with a token, the page calls `GET /api/problems` with `Authorization: Bearer …`.
+2. Back with tokens, the page calls `GET /api/problems` with `Authorization: Bearer <ID token>`.
+   It sends the ID token, not the access token, because only the ID token carries your email.
 3. API Gateway's **JWT authorizer** checks the token's signature, expiry, issuer and
    client id. A bad token gets a 401 here, and Lambda never runs (and is never billed).
 4. Lambda starts (a *cold start* of about a second if it's been idle), and Mangum hands the
    request to FastAPI. `get_store()` sees `STORAGE=dynamodb` and returns a `DynamoStore`.
-5. The route runs exactly as it does locally, reading DynamoDB with one Query per item type.
+5. `current_user` reads your id and email from the claims API Gateway attached. The route
+   runs exactly as it does locally, reading the shared lists plus your own progress.
 
 ### Why the calendar feed has no login
 Google Calendar fetches subscribed calendars from Google's servers every few hours, and
-it can't sign in to Cognito. So `/feed/<40-character secret>.ics` skips the authorizer,
-and the secret in the link is the password. The check runs before the database is
-touched and uses `hmac.compare_digest`, which takes the same time however many
-characters match. If the link leaks, change it with
-`terraform -chdir=infra apply -replace=random_password.calendar_token`.
+it can't sign in to Cognito. So `/feed/<secret>.ics` skips the authorizer, and the
+secret in the link is the password. Each user has their own 40-character secret
+(240 random bits), stored as a `FEED` item that points at their user id, so the feed is
+one lookup. A link that isn't even the right shape is rejected before the database is
+opened. If a link leaks, **Make a new link** on the Schedule tab retires it.
 
 ### Things that behave differently on AWS
 - **Add problem** saves to DynamoDB only; the JSON files on your Mac don't change.
-- **Data loading** doesn't happen on every start. `cloud_admin bootstrap` loads it once;
-  `import-seed` pushes later JSON edits.
-- **Reminders** come by email (SNS) instead of a macOS notification.
+- **Data loading** doesn't happen on every start. `cloud_admin setup` (run by the deploy
+  script) loads it once; `import-seed` pushes later JSON edits.
+- **Users:** invite-only (`aws-add-user.sh`); each person's progress is theirs alone.
+- **Reminders** come by email (SNS), each person turning their own on, instead of a
+  macOS notification.
 - **Backups:** point-in-time recovery is on, so the table can be restored to any second
   in the last 35 days. Deletion protection is on too; `destroy-aws.sh` turns it off first.
