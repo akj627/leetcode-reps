@@ -106,7 +106,7 @@ def test_daily_reminder_one_message_per_user(aws, topic, monkeypatch):
 
     assert remind_cloud.handler() == {"emails": 1}  # bob has nothing due, cat has reminders off
     (uid, subject, msg), = sent
-    assert uid == "ann" and subject == "LeetCode Reps: 1 due today"
+    assert uid == "ann" and subject == "LeetRepeat: 1 due today"
     assert "#3 Longest Substring Without Repeating Characters (Medium)" in msg
     assert "Sliding Window" not in msg  # no pattern hint
 

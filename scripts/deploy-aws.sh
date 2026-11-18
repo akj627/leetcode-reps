@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy LeetCode Reps to AWS (or update it). Your local app is not affected.
+# Deploy LeetRepeat to AWS (or update it). Your local app is not affected.
 #
 #   First time:  OWNER_EMAIL=you@example.com bash scripts/deploy-aws.sh
 #   Afterwards:  bash scripts/deploy-aws.sh

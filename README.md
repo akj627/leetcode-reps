@@ -1,4 +1,6 @@
-# LeetCode Reps
+# LeetRepeat
+
+*Solve it. Forget it. LeetRepeat.*
 
 Spaced-repetition practice for company-tagged LeetCode lists. Solve a problem, rate it
 (Again / Hard / Good / Easy), and the app schedules when you redo it. Reminders come
@@ -129,7 +131,7 @@ Google needs to know about the app first:
    (e.g. `leetcode-reps-ab12cd.auth.us-east-1.amazoncognito.com`).
 2. Open [Google Cloud Console](https://console.cloud.google.com/), and create or pick a project.
 3. **APIs & Services → OAuth consent screen** (also called "Google Auth Platform"): user type
-   **External**, app name `LeetCode Reps`, your email as support and developer contact.
+   **External**, app name `LeetRepeat`, your email as support and developer contact.
    The app only asks for name and email, so Google doesn't need to review it. While its
    publishing status is **Testing**, only the test users you list there can sign in;
    either add your invitees as test users or click **Publish app**.

@@ -1,4 +1,4 @@
-# LeetCode Reps on AWS. Request flow:
+# LeetRepeat on AWS. Request flow:
 #
 #   Browser ──HTTPS──▶ API Gateway (HTTP API)
 #                        ├─ /api/*        Cognito JWT checked here, then ─┐

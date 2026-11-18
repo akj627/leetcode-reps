@@ -23,7 +23,7 @@ def _times(due: date) -> tuple[str, str]:
 
 
 def event_title(q: Problem) -> str:
-    return f"LeetCode redo: #{q.id} {q.title}"
+    return f"LeetRepeat: #{q.id} {q.title}"
 
 
 def event_details(q: Problem, ranks: str = "") -> str:
@@ -33,7 +33,7 @@ def event_details(q: Problem, ranks: str = "") -> str:
     return (
         f"LeetCode: {q.leetcode_url}\n{nc}\n"
         f"{q.difficulty}{extra}\n"
-        f"Solve it again from scratch, then rate it in LeetCode Reps."
+        f"Solve it again from scratch, then rate it in the app.\nSolve it. Forget it. LeetRepeat."
     )
 
 
@@ -59,9 +59,9 @@ def ics_calendar(questions: List[Problem], ranks: Optional[Dict[int, str]] = Non
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//LeetCode Reps//EN",
+        "PRODID:-//LeetRepeat//EN",
         "CALSCALE:GREGORIAN",
-        "X-WR-CALNAME:LeetCode Reps",
+        "X-WR-CALNAME:LeetRepeat",
     ]
     for q in questions:
         if not q.due_date:
@@ -78,7 +78,7 @@ def ics_calendar(questions: List[Problem], ranks: Optional[Dict[int, str]] = Non
             f"URL:{q.leetcode_url}",
             "BEGIN:VALARM",
             "ACTION:DISPLAY",
-            "DESCRIPTION:LeetCode redo",
+            "DESCRIPTION:LeetRepeat",
             "TRIGGER:-PT0M",
             "END:VALARM",
             "END:VEVENT",

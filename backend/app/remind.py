@@ -41,7 +41,7 @@ if __name__ == "__main__":
     due = due_problems()
     if due:
         names = ", ".join(f"#{p.id} {p.title}" for p in due[:3]) + (" …" if len(due) > 3 else "")
-        notify("LeetCode Reps", f"{len(due)} due today: {names}")
+        notify("LeetRepeat", f"{len(due)} due today: {names}")
         if "--open" in sys.argv:
             webbrowser.open(APP_URL)
     print(f"{len(due)} due")

@@ -21,7 +21,7 @@ function useReminders(dueCount) {
   const [perm, setPerm] = useState(supported ? Notification.permission : "unsupported");
 
   useEffect(() => {
-    document.title = dueCount ? `(${dueCount}) LeetCode Reps` : "LeetCode Reps";
+    document.title = dueCount ? `(${dueCount}) LeetRepeat` : "LeetRepeat";
   }, [dueCount]);
 
   useEffect(() => {
@@ -29,7 +29,7 @@ function useReminders(dueCount) {
     const check = () => {
       const last = store.get("lastReminder", "");
       if (last === todayIso()) return;
-      new Notification("LeetCode Reps", {
+      new Notification("LeetRepeat", {
         body: `${dueCount} problem${dueCount === 1 ? "" : "s"} due for a redo today.`,
       });
       store.set("lastReminder", todayIso());
@@ -563,8 +563,8 @@ export default function App({ auth = { enabled: false } }) {
     <div className="app">
       <header className="top">
         <div className="brand">
-          <h1>LeetCode Reps</h1>
-          <p>Solve it, rate it, redo it until it sticks.</p>
+          <h1>LeetRepeat</h1>
+          <p>Solve it. Forget it. LeetRepeat.</p>
         </div>
         <div className="scope">
           <button className="btn addbtn" onClick={() => setAdding(true)}>+ Add problem</button>

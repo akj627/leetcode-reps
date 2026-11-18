@@ -9,7 +9,7 @@ const root = createRoot(document.getElementById("root"));
 function SignInProblem({ message }) {
   return (
     <div className="signin-problem">
-      <h1>LeetCode Reps</h1>
+      <h1>LeetRepeat</h1>
       <p className="err banner">{message}</p>
       {/* signing out of the app first means the next try starts from Google's account picker */}
       <button className="btn" onClick={logout}>Try a different Google account</button>

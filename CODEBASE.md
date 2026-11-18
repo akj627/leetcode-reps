@@ -1,4 +1,4 @@
-# How LeetCode Reps works
+# How LeetRepeat works
 
 A guided tour of the code. Read it top to bottom once, then use it as a map.
 Every file mentioned is small enough to read in one sitting.

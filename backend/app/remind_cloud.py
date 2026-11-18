@@ -24,7 +24,8 @@ def build_message(due: List[Problem]) -> str:
     for p in due:
         lines.append(f"#{p.id} {p.title} ({p.difficulty})")
         lines.append(f"  {p.leetcode_url}")
-    lines += ["", "Solve each from scratch, then rate it in LeetCode Reps:", APP_URL or "(app URL not set)",
+    lines += ["", "Solve each from scratch, then rate it in LeetRepeat:", APP_URL or "(app URL not set)",
+              "", "Solve it. Forget it. LeetRepeat.",
               "", "To stop these emails, turn reminders off on the app's Schedule tab."]
     return "\n".join(lines)
 
@@ -37,6 +38,6 @@ def handler(event=None, context=None) -> dict:
             continue
         due = store.due_problems(user.id, t)
         if due:
-            notify.publish(user.id, f"LeetCode Reps: {len(due)} due today", build_message(due))
+            notify.publish(user.id, f"LeetRepeat: {len(due)} due today", build_message(due))
             sent += 1
     return {"emails": sent}

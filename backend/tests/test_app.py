@@ -114,7 +114,7 @@ def test_review_cycle_and_calendar(client):
     assert r["due_date"] == str(T0 + timedelta(days=4))  # step 1 = 3 days
 
     ics = client.get("/api/calendar.ics").text
-    assert "SUMMARY:LeetCode redo: #1 Two Sum" in ics
+    assert "SUMMARY:LeetRepeat: #1 Two Sum" in ics
     assert "https://leetcode.com/problems/two-sum/" in ics
     assert "neetcode.io/solutions/two-sum" in ics
     assert "Arrays & Hashing" not in ics and "Arrays %26 Hashing" not in r["calendar_link"]  # no pattern hint

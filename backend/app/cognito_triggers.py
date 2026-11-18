@@ -53,7 +53,7 @@ def pre_sign_up(event, context=None):
     invited = find_invited_user(pool_id, email) if email else None
     if not invited:
         # Cognito shows this text to the person (prefixed with "PreSignUp failed with error")
-        raise NotInvited(f"{email or 'This account'} hasn't been invited to LeetCode Reps. "
+        raise NotInvited(f"{email or 'This account'} hasn't been invited to LeetRepeat. "
                          "Ask the owner to invite this email, or sign in with a different Google account.")
 
     _cognito().admin_link_provider_for_user(

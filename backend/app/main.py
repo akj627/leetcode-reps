@@ -42,7 +42,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="LeetCode Reps", lifespan=lifespan)
+app = FastAPI(title="LeetRepeat", lifespan=lifespan)
 
 
 # ---------- helpers ----------
