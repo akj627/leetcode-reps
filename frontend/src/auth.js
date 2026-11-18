@@ -3,7 +3,8 @@
 // Locally /config.json says {"auth": null} and none of this runs.
 // On AWS it's the OAuth 2.0 "authorization code + PKCE" flow:
 //
-//   1. No token yet? Send the browser to Cognito (login()), which passes it straight
+//   0. No token yet? main.jsx shows the landing page; its button calls login().
+//   1. login() sends the browser to Cognito, which passes it straight
 //      on to Google because we name the provider (identity_provider=Google).
 //      We first make a random secret (the "verifier") and send only its SHA-256
 //      hash (the "challenge").
@@ -111,31 +112,28 @@ export async function initAuth() {
     await exchange(code, url.searchParams.get("state"));
     history.replaceState(null, "", url.pathname); // drop ?code= from the address bar
   }
-  if (!readTokens()) {
-    await login();
-    return new Promise(() => {}); // the page is navigating away
-  }
+  if (!readTokens()) return { enabled: true, signedIn: false }; // show the landing page
   const t = readTokens();
   let email = "";
   try { email = JSON.parse(atob(t.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email; } catch {}
-  return { enabled: true, email };
+  return { enabled: true, signedIn: true, email };
 }
 
 /** Headers for an /api call: the access token, refreshed first if it's about to expire. */
 export async function authHeaders() {
   if (!cfg) return {};
   let t = readTokens();
-  if (!t) { await login(); return {}; }
+  if (!t) { location.assign("/"); return {}; } // back to the landing page
   if (Date.now() > t.expires_at) {
-    try { t = await refresh(t); } catch { clearTokens(); await login(); return {}; }
+    try { t = await refresh(t); } catch { clearTokens(); location.assign("/"); return {}; }
   }
   return { Authorization: `Bearer ${t.id_token}` };
 }
 
-/** API Gateway said 401: the token was rejected. Start a fresh sign-in. */
+/** API Gateway said 401: the token was rejected. Back to the landing page to sign in again. */
 export async function onUnauthorized() {
   clearTokens();
-  if (cfg) await login();
+  if (cfg) location.assign("/");
 }
 
 export function logout() {

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { api, fmtDate, fmtDays, previewDays, rankFor } from "./api.js";
 import { logout } from "./auth.js";
+import ThemeSwitch from "./ThemeSwitch.jsx";
 
 const RATINGS = [
   { key: "again", label: "Again", hint: "Couldn't solve it" },
@@ -627,6 +628,7 @@ export default function App({ auth = { enabled: false } }) {
           <p>Solve it. Forget it. LeetRepeat.</p>
         </div>
         <div className="scope">
+          <ThemeSwitch />
           <button className="btn addbtn" onClick={() => setAdding(true)}>+ Add problem</button>
           {auth.enabled && (
             <span className="who" title="Signed in">{auth.email}

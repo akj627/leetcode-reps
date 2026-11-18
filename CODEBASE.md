@@ -270,6 +270,20 @@ every `/api` call. If Cognito comes back with `?error=` instead, it either retri
 (Cognito's one-time "Already found an entry" after linking) or shows the message, for
 example "hasn't been invited". The comments at the top of the file walk through each step.
 
+### `Landing.jsx`
+What signed-out visitors see on AWS: the tagline, a picture of the review ladder, three
+short feature notes, and **Sign in with Google**. `auth.js` reports
+`{enabled: true, signedIn: false}` when there's no token, and `main.jsx` shows this page
+instead of the app; the button calls `login()`. Sign-in problems such as "hasn't been
+invited" appear on it too. Locally there's no sign-in, so it never shows.
+
+### `theme.js`
+Light, Dark or Auto. `styles.css` defines the light colors on `:root` and the dark ones
+twice: under `prefers-color-scheme: dark` (unless `data-theme="light"`) and under
+`data-theme="dark"`. So Auto means no attribute (follow the system), and Light/Dark set
+the attribute on `<html>`. The choice is saved in the browser, and a tiny script in
+`index.html` applies it before the page draws, so it never flashes the wrong theme.
+
 ### `App.jsx`
 One file, split into components. In order:
 
