@@ -82,8 +82,11 @@ and a typed object (a C# entity class plus its DTO).
   company, so solving Two Sum counts for Meta and Robinhood alike.
 - **`Attempt`** (per user): one row each time someone rates a problem, holding the
   date, rating, minutes, notes and the due date it produced. History is append-only.
-- **`User`**: email, the secret for that user's calendar link (`feed_token`), and their
-  reminder-email subscription on AWS.
+- **`User`**: email, the secret for that user's calendar link (`feed_token`), their
+  reminder-email subscription on AWS, and activity for the admin page: `created_at`,
+  `last_seen_at`, `last_sign_in_at`, `sign_in_count` and `last_auth_time`. Times are UTC.
+- **`Event`**: the activity log, with one row per sign-in or rating and the exact
+  time. It's append-only and feeds the admin page's "Recent activity".
 - **`AttemptIn`, `ProblemIn`**: request bodies only (no `table=True`), the same
   idea as request DTOs.
 
@@ -114,6 +117,7 @@ by their keys, so every read the app makes is one Query on one key:
 | `DAY#<user>` | `2026-11-12` | How many ratings that user made that day (an atomic `ADD` counter) |
 | `USER` | `<user>` | Email, calendar secret, reminder subscription |
 | `FEED` | `<calendar secret>` | Which user a calendar link belongs to, so the feed is one lookup |
+| `EVENT` | `<UTC time>#<id>` | Activity log (sign-ins and ratings), read newest first for the admin page |
 
 Putting the user id in the partition key is what keeps people apart: loading "my
 progress" is one Query on `PROGRESS#<my id>`, and it physically can't return anyone else's.
@@ -176,6 +180,26 @@ reads `sub` and `email` from it. The code doesn't re-check the token, because a 
 without a valid one is stopped by API Gateway and never reaches Lambda. Locally there
 are no claims, so the user is `"local"`. A user's first request creates their `User`
 row and their calendar secret.
+
+It also records activity for the admin page. The ID token's `auth_time` is when the
+person signed in with Google, and refreshed tokens keep it, so a new `auth_time` means a
+new sign-in. `store.record_sign_in` counts it once, with a DynamoDB condition so two
+requests arriving together can't both count it. `last_seen_at` is rewritten at most every
+5 minutes, so an ordinary request doesn't cost an extra write.
+
+### `admin.py`: the admin page's data
+`require_admin` is a dependency like `current_user`. It answers 404, not 403, for anyone
+whose token email isn't in `ADMIN_EMAILS`, so the page looks like it doesn't exist.
+Trusting the email is safe because only you can create Cognito accounts. `overview()`
+builds one row per person:
+- **Cognito's user list** (`ListUsers`) gives everyone invited, including people who
+  never signed in.
+- **The `User` record** gives joined, last sign-in, sign-in count and last active.
+- **Progress** gives started, solid and due.
+- **The per-day rating counts** give the 7-day, total and 14-day numbers.
+
+The feed comes from the `Event` log, which gets one row per sign-in and per rating with
+the exact time. `Attempt` only has a date. Events are only ever added, never changed.
 
 ### `cognito_triggers.py`: who may sign in (AWS)
 Sign-in is Google only, and invite-only. Cognito calls `pre_sign_up` the first time a
@@ -270,6 +294,13 @@ every `/api` call. If Cognito comes back with `?error=` instead, it either retri
 (Cognito's one-time "Already found an entry" after linking) or shows the message, for
 example "hasn't been invited". The comments at the top of the file walk through each step.
 
+### `Admin.jsx`
+The `/admin` page. `main.jsx` picks it when the address is `/admin`, and the same
+build serves both pages. It shows totals, a sortable users table with a small bar chart
+of each person's last 14 days, and the recent-activity feed. If the server says 404,
+the page shows only "There's nothing here." Signing in from `/admin` brings you back
+to `/admin`: `login()` remembers the path, because Cognito can only return to `/`.
+
 ### `Landing.jsx`
 What signed-out visitors see on AWS: the tagline, a picture of the review ladder, three
 short feature notes, and **Sign in with Google**. `auth.js` reports
@@ -354,6 +385,8 @@ cd backend && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest 
 | Change the reminder time | `scripts/install-mac-reminder.sh 7 30`; for calendar events, `REMINDER_TIME=07:30` |
 | Add a field to problems | `Problem` in `models.py`, `upsert_problems` in `sync.py`, then the UI. SQLite won't add a column to an existing table, so add a step to `migrate_legacy_sqlite`-style code in `db.py` |
 | Add an API route | A function with `@app.get/post` in `main.py`, plus a line in `api.js` |
+| Add an admin | `ADMIN_EMAILS` in `infra/main.tf` (comma-separated) |
+| Add a column to the admin table | `user_row` in `admin.py`, then `COLS` and the row in `Admin.jsx` |
 
 ## The AWS version
 

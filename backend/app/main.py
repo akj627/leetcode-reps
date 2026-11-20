@@ -20,10 +20,10 @@ from fastapi.responses import FileResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import calendar_links as cal
-from . import notify, sync
+from . import admin, notify, sync
 from . import clock
 from .db import SEED_DIR, SEED_WRITEBACK, STORAGE, get_store, init_db
-from .models import Attempt, AttemptIn, Problem, ProblemIn, Progress, SettingsIn, User
+from .models import Attempt, AttemptIn, Event, Problem, ProblemIn, Progress, SettingsIn, User
 from .scheduler import RATINGS, STEPS_DAYS, schedule
 from .store import RankMap, Store
 from .users import current_user, new_feed_token
@@ -227,6 +227,7 @@ def record_attempt(pid: int, body: AttemptIn, store: Store = Depends(get_store),
     store.add_attempt(Attempt(user_id=user.id, problem_id=pid, reviewed_on=t, rating=rating,
                               minutes=body.minutes, notes=body.notes, next_due=due_date))
     store.save_progress(pr)
+    store.add_event(Event(user_id=user.id, at=clock.utc_now(), kind="review", problem_id=pid, rating=rating))
     store.commit()
     return one(store, user, pid, t)
 
@@ -345,6 +346,13 @@ def reset_calendar_link(store: Store = Depends(get_store), user: User = Depends(
     store.save_user(user)
     store.commit()
     return me_view(user)
+
+
+# ---------- API: admin page (/admin), only for ADMIN_EMAILS; everyone else gets 404 ----------
+
+@app.get("/api/admin/overview")
+def admin_overview(store: Store = Depends(get_store), user: User = Depends(admin.require_admin)):
+    return admin.overview(store, clock.utc_now())
 
 
 @app.get("/api/health", response_class=PlainTextResponse)

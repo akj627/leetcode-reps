@@ -54,7 +54,9 @@ async function tokenRequest(params) {
 export async function login() {
   const verifier = randomString();
   const state = randomString(); // guards against someone else's code being slipped in
-  sessionStorage.setItem(PKCE, JSON.stringify({ verifier, state }));
+  // Cognito always returns to "/" (the one allowed callback URL), so remember where you
+  // started (e.g. /admin) and go back there afterwards.
+  sessionStorage.setItem(PKCE, JSON.stringify({ verifier, state, back: location.pathname }));
   const q = new URLSearchParams({
     response_type: "code",
     client_id: cfg.client_id,
@@ -75,6 +77,7 @@ async function exchange(code, state) {
   saveTokens(await tokenRequest({
     grant_type: "authorization_code", code, redirect_uri: redirectUri(), code_verifier: saved.verifier,
   }));
+  return saved.back && saved.back.startsWith("/") && !saved.back.startsWith("//") ? saved.back : "/";
 }
 
 async function refresh(t) {
@@ -109,8 +112,8 @@ export async function initAuth() {
   sessionStorage.removeItem("lcr.retried");
   const code = url.searchParams.get("code");
   if (code) {
-    await exchange(code, url.searchParams.get("state"));
-    history.replaceState(null, "", url.pathname); // drop ?code= from the address bar
+    const back = await exchange(code, url.searchParams.get("state"));
+    history.replaceState(null, "", back); // drop ?code= from the address bar, back to where you started
   }
   if (!readTokens()) return { enabled: true, signedIn: false }; // show the landing page
   const t = readTokens();

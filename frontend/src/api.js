@@ -32,6 +32,7 @@ export const api = {
   saveSettings: (body) => req("/me/settings", { method: "POST", body: JSON.stringify(body) }),
   setReminders: (on) => req("/me/reminders", { method: "POST", body: JSON.stringify({ on }) }),
   resetCalendarLink: () => req("/me/calendar-link", { method: "POST" }),
+  adminOverview: () => req("/admin/overview"),
 };
 
 // Mirrors backend/app/scheduler.py so buttons can preview the next interval.

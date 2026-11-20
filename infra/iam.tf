@@ -36,6 +36,10 @@ data "aws_iam_policy_document" "api" {
     actions   = ["sns:Unsubscribe", "sns:GetSubscriptionAttributes"]
     resources = ["${aws_sns_topic.reminders.arn}:*"]
   }
+  statement { # admin page: who's been invited (read-only)
+    actions   = ["cognito-idp:ListUsers"]
+    resources = [aws_cognito_user_pool.users.arn]
+  }
 }
 
 resource "aws_iam_role_policy" "api" {

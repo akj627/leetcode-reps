@@ -36,3 +36,16 @@ def now(tz: Optional[str] = None, utc_now: Optional[datetime] = None) -> datetim
 
 def today(tz: Optional[str] = None) -> date:
     return now(tz).date()
+
+
+def utc_now() -> datetime:
+    """Now in UTC, for activity times (admin page)."""
+    return datetime.now(timezone.utc)
+
+
+def as_utc(t: Optional[datetime]) -> Optional[datetime]:
+    """A stored time, marked as UTC. Some SQLModel versions hand SQLite times back
+    without a zone; every time we store is UTC, so attach it."""
+    if t is None or t.tzinfo is not None:
+        return t
+    return t.replace(tzinfo=timezone.utc)

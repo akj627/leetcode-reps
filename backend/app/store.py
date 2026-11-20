@@ -15,13 +15,13 @@ Question lists (problems, ranks) are shared. Everything else takes a user id.
 import os
 import time
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Dict, List, Optional
 
 from sqlmodel import Session, delete, select
 
-from .models import Attempt, CompanyRank, Problem, Progress, User
+from .models import Attempt, CompanyRank, Event, Problem, Progress, User
 
 RankMap = Dict[int, Dict[str, Dict[str, int]]]  # problem_id -> {company: {window: rank}}
 
@@ -61,6 +61,22 @@ class Store:
     def mark_reminded(self, user_id: str, day: date) -> None:
         """Record the reminder check for `day`. Written on its own, so it can't overwrite
         settings the user saves at the same moment (and saving settings can't undo it)."""
+        raise NotImplementedError
+
+    # ---- activity, for the admin page
+    def touch_user(self, user_id: str, at: datetime) -> None:
+        """Note that this user was active at `at` (last_seen_at)."""
+        raise NotImplementedError
+
+    def record_sign_in(self, user_id: str, at: datetime, auth_time: int) -> bool:
+        """Count a sign-in, unless this auth_time was already counted (every request after a
+        sign-in carries the same one). Returns True if it was new. Logs a sign_in Event."""
+        raise NotImplementedError
+
+    def add_event(self, e: Event) -> None: raise NotImplementedError
+    def events_since(self, since: datetime) -> List[Event]: raise NotImplementedError  # newest first
+    def daily_counts(self, user_id: str) -> Dict[date, int]:
+        """How many ratings this user made on each day they practiced."""
         raise NotImplementedError
 
     # ---- transactions (DynamoDB writes immediately, so these are no-ops there)
@@ -163,6 +179,37 @@ class SqlStore(Store):
             self.s.add(u)
             self.s.flush()
 
+    def touch_user(self, user_id, at):
+        u = self.s.get(User, user_id)
+        if u:
+            u.last_seen_at = at
+            self.s.add(u)
+            self.s.flush()
+
+    def record_sign_in(self, user_id, at, auth_time):
+        u = self.s.get(User, user_id)
+        if not u or u.last_auth_time == auth_time:
+            return False
+        u.last_auth_time, u.last_sign_in_at = auth_time, at
+        u.sign_in_count = (u.sign_in_count or 0) + 1
+        self.s.add(u)
+        self.add_event(Event(user_id=user_id, at=at, kind="sign_in"))
+        return True
+
+    def add_event(self, e):
+        self.s.add(e)
+        self.s.flush()
+
+    def events_since(self, since):
+        return list(self.s.exec(select(Event).where(Event.at >= since)
+                                .order_by(Event.at.desc(), Event.id.desc())).all())
+
+    def daily_counts(self, user_id):
+        from sqlalchemy import func
+        rows = self.s.exec(select(Attempt.reviewed_on, func.count()).where(Attempt.user_id == user_id)
+                           .group_by(Attempt.reviewed_on)).all()
+        return {d: n for d, n in rows}
+
     def commit(self):
         self.s.commit()
 
@@ -182,6 +229,7 @@ class SqlStore(Store):
 #   DAY#<user>            2026-11-12                  counter: ratings that user made that day
 #   USER                  <user>                      email, feed token, reminder subscription
 #   FEED                  <secret token>              which user a calendar feed link belongs to
+#   EVENT                 2026-11-20T13:05:00#<id>    activity log: a sign-in or a rating (admin page)
 #
 # Every read the app needs is then one Query or one GetItem on a known key.
 
@@ -213,6 +261,10 @@ def _num(v):
 
 def _day(v) -> Optional[date]:
     return date.fromisoformat(v) if v else None
+
+
+def _time(v) -> Optional[datetime]:
+    return datetime.fromisoformat(v) if v else None
 
 
 PROBLEM_FIELDS = ["id", "title", "slug", "leetcode_url", "neetcode_url", "difficulty", "topic", "acceptance"]
@@ -332,12 +384,16 @@ class DynamoStore(Store):
         return _num(item["n"]) if item else 0
 
     # ---- users
-    USER_FIELDS = ["email", "feed_token", "reminder_subscription", "reminder_time", "timezone"]
+    # save_user writes only these; the activity fields have their own writes below
+    USER_FIELDS = ["email", "feed_token", "reminder_subscription", "reminder_time", "timezone", "created_at"]
 
     @staticmethod
     def _user(i: dict) -> User:
-        u = User(id=i["SK"], **{f: i.get(f) for f in DynamoStore.USER_FIELDS})
+        u = User(id=i["SK"], **{f: i.get(f) for f in DynamoStore.USER_FIELDS if f != "created_at"})
         u.last_reminded = _day(i.get("last_reminded"))
+        u.created_at, u.last_seen_at = _time(i.get("created_at")), _time(i.get("last_seen_at"))
+        u.last_sign_in_at = _time(i.get("last_sign_in_at"))
+        u.sign_in_count, u.last_auth_time = _num(i.get("sign_in_count")), _num(i.get("last_auth_time"))
         return u
 
     def get_user(self, user_id):
@@ -348,7 +404,7 @@ class DynamoStore(Store):
         old = self.get_user(u.id)
         # update_item sets just these fields, leaving last_reminded (written by mark_reminded) alone
         names = {f"#{f}": f for f in self.USER_FIELDS}
-        values = {f":{f}": getattr(u, f) for f in self.USER_FIELDS}
+        values = {f":{f}": _to_dynamo(getattr(u, f)) for f in self.USER_FIELDS}
         self.t.update_item(Key={"PK": "USER", "SK": u.id},
                            UpdateExpression="SET " + ", ".join(f"#{f} = :{f}" for f in self.USER_FIELDS),
                            ExpressionAttributeNames=names, ExpressionAttributeValues=values)
@@ -367,3 +423,40 @@ class DynamoStore(Store):
     def mark_reminded(self, user_id, day):
         self.t.update_item(Key={"PK": "USER", "SK": user_id}, UpdateExpression="SET last_reminded = :d",
                            ExpressionAttributeValues={":d": day.isoformat()})
+
+    # ---- activity
+    def touch_user(self, user_id, at):
+        self.t.update_item(Key={"PK": "USER", "SK": user_id}, UpdateExpression="SET last_seen_at = :t",
+                           ExpressionAttributeValues={":t": at.isoformat()})
+
+    def record_sign_in(self, user_id, at, auth_time):
+        from botocore.exceptions import ClientError
+        try:  # the condition makes this safe when several requests arrive right after a sign-in
+            self.t.update_item(
+                Key={"PK": "USER", "SK": user_id},
+                UpdateExpression="SET last_sign_in_at = :t, last_auth_time = :a ADD sign_in_count :one",
+                ConditionExpression="attribute_not_exists(last_auth_time) OR last_auth_time <> :a",
+                ExpressionAttributeValues={":t": at.isoformat(), ":a": auth_time, ":one": 1})
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                return False
+            raise
+        self.add_event(Event(user_id=user_id, at=at, kind="sign_in"))
+        return True
+
+    def add_event(self, e):
+        if e.id is None:
+            e.id = time.time_ns() // 1000
+        item = {k: _to_dynamo(v) for k, v in e.model_dump().items() if v is not None}
+        # fixed-width time in the key, so keys sort in time order
+        self.t.put_item(Item={"PK": "EVENT", "SK": f"{e.at.isoformat(timespec='microseconds')}#{e.id}", **item})
+
+    def events_since(self, since):
+        from boto3.dynamodb.conditions import Key
+        items = self._query(KeyConditionExpression=Key("PK").eq("EVENT") & Key("SK").gte(since.isoformat(timespec="microseconds")),
+                            ScanIndexForward=False)
+        return [Event(**{**{k: _num(v) for k, v in i.items() if k not in ("PK", "SK")}, "at": _time(i["at"])})
+                for i in items]
+
+    def daily_counts(self, user_id):
+        return {date.fromisoformat(i["SK"]): _num(i["n"]) for i in self._pk(f"DAY#{user_id}")}

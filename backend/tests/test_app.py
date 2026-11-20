@@ -68,8 +68,10 @@ def client(request, tmp_path, monkeypatch):
     # claims API Gateway would pass on from a verified Cognito token.
     who = {"claims": None if mode == "sqlite" else {"sub": "user-a", "email": "a@example.com"}}
 
-    def sign_in(sub, email):
+    def sign_in(sub, email, auth_time=None):
         who["claims"] = {"sub": sub, "email": email}
+        if auth_time is not None:  # when they signed in with Google (API Gateway passes it as a string)
+            who["claims"]["auth_time"] = str(auth_time)
 
     main.app.dependency_overrides[get_store] = _store
     main.app.dependency_overrides[main.today] = lambda: clock["t"]
@@ -300,3 +302,57 @@ def test_config_json(client, monkeypatch):
     monkeypatch.setattr(main, "COGNITO_DOMAIN", "x.auth.us-east-1.amazoncognito.com")
     monkeypatch.setattr(main, "COGNITO_CLIENT_ID", "abc")
     assert client.get("/config.json").json()["auth"]["client_id"] == "abc"
+
+
+# ---------- admin page ----------
+
+def test_sign_ins_count_once_per_google_login(client):
+    client.sign_in("user-a", "a@example.com", auth_time=1000)
+    for _ in range(3):  # every request after one sign-in carries the same auth_time
+        client.get("/api/stats")
+    client.sign_in("user-a", "a@example.com", auth_time=2000)  # signed in again later
+    client.get("/api/stats")
+
+    from app.store import Store
+    store = next(main.app.dependency_overrides[get_store]())
+    u = store.get_user("user-a")
+    assert u.sign_in_count == 2 and u.last_auth_time == 2000
+    assert u.created_at and u.last_seen_at and u.last_sign_in_at
+
+
+def test_admin_page_is_only_for_admin_emails(client, monkeypatch):
+    from app import admin
+    monkeypatch.setattr(admin, "ADMIN_EMAILS", {"boss@example.com"})
+    from app import clock
+    client.clock["t"] = clock.today()  # the admin page counts "last 7 days" from the real now
+
+    client.sign_in("user-a", "a@example.com", auth_time=1000)
+    client.post("/api/problems/1/attempts", json={"rating": "good"})
+    client.post("/api/problems/20/attempts", json={"rating": "again"})
+    assert client.get("/api/admin/overview").status_code == 404  # not an admin: looks like nothing's there
+
+    client.sign_in("boss-sub", "Boss@Example.com", auth_time=5000)  # email case doesn't matter
+    r = client.get("/api/admin/overview")
+    assert r.status_code == 200
+    data = r.json()
+    rows = {u["email"].lower(): u for u in data["users"]}
+    a = rows["a@example.com"]
+    assert a["started"] == 2 and a["reviews_total"] == 2 and a["reviews_7d"] == 2
+    assert a["sign_ins"] == 1 and a["status"] == "active" and not a["is_admin"]
+    assert rows["boss@example.com"]["is_admin"]
+    assert data["summary"]["users"] == 2 and data["summary"]["sign_ins_7d"] == 2
+    kinds = [(e["email"].lower(), e["kind"], e.get("problem_id"), e.get("rating")) for e in data["recent"]]
+    assert ("a@example.com", "review", 20, "again") in kinds
+    assert ("a@example.com", "review", 1, "good") in kinds
+    assert ("boss@example.com", "sign_in", None, None) in kinds
+    assert data["recent"][0]["kind"] == "sign_in"  # newest first
+    assert next(e for e in data["recent"] if e.get("problem_id") == 1)["title"] == "Two Sum"
+
+
+def test_local_user_is_admin_on_the_mac(client):
+    if client.mode != "sqlite":
+        pytest.skip("local mode only")
+    client.post("/api/problems/1/attempts", json={"rating": "good"})
+    r = client.get("/api/admin/overview")
+    assert r.status_code == 200
+    assert r.json()["users"][0]["reviews_total"] == 1

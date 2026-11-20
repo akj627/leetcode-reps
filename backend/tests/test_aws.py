@@ -218,3 +218,32 @@ def test_old_local_file_gets_new_settings_columns(tmp_path):
     cols = [r[1] for r in c.execute("pragma table_info(user)")]
     assert {"reminder_time", "timezone", "last_reminded"} <= set(cols)
     assert c.execute("select feed_token, reminder_time from user").fetchall() == [("tok-123", None)]
+
+
+def test_admin_page_lists_invited_people_who_never_signed_in(aws, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import admin, main
+    from app.db import get_store
+    from app.users import get_claims
+    pool = boto3.client("cognito-idp").create_user_pool(PoolName="p", UsernameAttributes=["email"])["UserPool"]["Id"]
+    idp = boto3.client("cognito-idp")
+    owner = idp.admin_create_user(UserPoolId=pool, Username="owner@example.com", MessageAction="SUPPRESS",
+                                  UserAttributes=[{"Name": "email", "Value": "owner@example.com"}])["User"]
+    idp.admin_create_user(UserPoolId=pool, Username="newbie@example.com", MessageAction="SUPPRESS",
+                          UserAttributes=[{"Name": "email", "Value": "newbie@example.com"}])
+    owner_sub = next(a["Value"] for a in owner["Attributes"] if a["Name"] == "sub")
+    monkeypatch.setattr(admin, "USER_POOL_ID", pool)
+    monkeypatch.setattr(admin, "ADMIN_EMAILS", {"owner@example.com"})
+    sync_all(DynamoStore(aws), SEED_DIR)
+
+    main.app.dependency_overrides[get_store] = lambda: DynamoStore(aws)
+    main.app.dependency_overrides[get_claims] = lambda: {"sub": owner_sub, "email": "owner@example.com",
+                                                         "auth_time": "1700000000"}
+    try:
+        data = TestClient(main.app).get("/api/admin/overview").json()
+    finally:
+        main.app.dependency_overrides.clear()
+    rows = {u["email"]: u for u in data["users"]}
+    assert rows["newbie@example.com"]["status"] == "invited"
+    assert rows["owner@example.com"]["status"] == "active" and rows["owner@example.com"]["invited_at"]
+    assert data["summary"] == {**data["summary"], "users": 1, "invited": 1}

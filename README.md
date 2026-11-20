@@ -163,6 +163,20 @@ Use the email of their Google account. Nothing is emailed to them, so send them 
 link yourself. Anyone else who tries is shown "hasn't been invited". Each invited person
 starts with a clean slate.
 
+### Admin page
+Open `<app_url>/admin`. It shows everyone you invited in one sortable table: status
+(Active, or Invited if they haven't signed in yet), last active, last sign-in, number of
+sign-ins, problems started and solid, what's due, ratings in the last 7 days and in
+total, a 14-day activity chart, and their reminder settings. Below the table is a feed
+of recent sign-ins and ratings.
+
+Only the email in `owner_email` can open it. Anyone else gets "Not found". To add
+another admin, change `ADMIN_EMAILS` in `infra/main.tf` to a comma-separated list. On your
+Mac, http://localhost:8000/admin works without signing in.
+
+Sign-ins and the activity feed are recorded from this version on. Older ratings still
+count in the table's totals.
+
 ### Each person, on the Schedule tab
 - **Your reminder time:** pick a time and time zone (the zone is filled in from your
   browser the first time). Your reminder email arrives within 30 minutes of that time,

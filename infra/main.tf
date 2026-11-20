@@ -92,6 +92,8 @@ resource "aws_lambda_function" "api" {
       COGNITO_DOMAIN     = local.cognito_domain
       COGNITO_CLIENT_ID  = aws_cognito_user_pool_client.web.id
       COGNITO_PROVIDER   = aws_cognito_identity_provider.google.provider_name # skip Cognito's page, go straight to Google
+      USER_POOL_ID       = aws_cognito_user_pool.users.id # admin page: list everyone you invited
+      ADMIN_EMAILS       = lower(var.owner_email)         # who may open /admin (comma-separated)
       FRONTEND_DIST      = "/var/task/frontend_dist"
     }
   }
@@ -297,6 +299,12 @@ resource "aws_cognito_user" "owner" { # you: the first invite. Your Google login
     email_verified = "true"
   }
   desired_delivery_mediums = ["EMAIL"]
+
+  lifecycle {
+    # Once your Google login is linked, Cognito adds fields of its own (e.g. "identities")
+    # and updates email from Google. Leave them to Cognito instead of trying to undo them.
+    ignore_changes = [attributes, desired_delivery_mediums]
+  }
 }
 
 # The sign-in check. Its own small function (no web app, no database), so it starts fast.

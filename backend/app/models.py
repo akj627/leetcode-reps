@@ -9,12 +9,15 @@ Per user (each person's own practice):
     Progress     your review state for one problem: step, due date, counts.
                  No row yet = you haven't started that problem.
     Attempt      one row per time you rated a problem
-    User         who you are: email, calendar-feed secret, reminder email status
+    User         who you are: email, calendar-feed secret, reminder email status,
+                 and when you last signed in / were last active (admin page)
+    Event        activity log: one row per sign-in or rating, with the exact time
+                 (the admin page's "Recent activity")
 
 On your Mac there is one user, "local". On AWS the user id is the Cognito "sub",
 a permanent id Cognito gives each account.
 """
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 
 from sqlmodel import Field, SQLModel, UniqueConstraint
@@ -72,6 +75,22 @@ class User(SQLModel, table=True):
     reminder_time: Optional[str] = None  # "HH:MM", 24-hour, in their time zone
     timezone: Optional[str] = None  # IANA name, e.g. "America/Los_Angeles"
     last_reminded: Optional[date] = None  # their local date of the last reminder check
+    # activity, for the admin page. Times are UTC. Nullable so old databases gain the columns.
+    created_at: Optional[datetime] = None  # first time they opened the app
+    last_seen_at: Optional[datetime] = None  # last request, updated at most every few minutes
+    last_sign_in_at: Optional[datetime] = None
+    sign_in_count: Optional[int] = None
+    last_auth_time: Optional[int] = None  # the token's auth_time: a new value = a new sign-in
+
+
+class Event(SQLModel, table=True):
+    """Something a user did, with the exact time. Only ever added to, never changed."""
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: str = Field(index=True)
+    at: datetime = Field(index=True)  # UTC
+    kind: str  # "sign_in" or "review"
+    problem_id: Optional[int] = None  # review only
+    rating: Optional[str] = None  # review only
 
 
 class SettingsIn(SQLModel):
