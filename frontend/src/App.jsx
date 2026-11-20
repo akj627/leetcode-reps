@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { api, fmtDate, fmtDays, previewDays, rankFor } from "./api.js";
 import { logout } from "./auth.js";
 import ThemeSwitch from "./ThemeSwitch.jsx";
+import Busy from "./Busy.jsx";
 
 const RATINGS = [
   { key: "again", label: "Again", hint: "Couldn't solve it" },
@@ -130,7 +131,7 @@ function ReviewCard({ p, onRated, compact }) {
 }
 
 // ---------------- views ----------------
-function TodayView({ problems, company, window, onRated, openProblem }) {
+function TodayView({ problems, loading, company, window, onRated, openProblem }) {
   const due = useMemo(
     () => problems.filter((p) => p.status === "due")
       .sort((a, b) => a.due_date.localeCompare(b.due_date) || (rankFor(a, company, window) ?? 1e9) - (rankFor(b, company, window) ?? 1e9)),
@@ -148,8 +149,8 @@ function TodayView({ problems, company, window, onRated, openProblem }) {
   return (
     <div className="stack">
       <section>
-        <h2>Due for a redo <span className="count">{due.length}</span></h2>
-        {due.length === 0 ? (
+        <h2>Due for a redo {!loading && <span className="count">{due.length}</span>}</h2>
+        {loading ? <Busy label="Loading your reviews…" /> : due.length === 0 ? (
           <p className="empty">Nothing due right now. Start one of the problems below, or come back tomorrow.</p>
         ) : (
           <div className="grid">{due.map((p) => <ReviewCard key={p.id} p={p} onRated={onRated} />)}</div>
@@ -158,14 +159,15 @@ function TodayView({ problems, company, window, onRated, openProblem }) {
       <section>
         <h2>Start something new</h2>
         <p className="hint">Highest-ranked problem you haven't touched in each of four different topics. Solve it, then rate it to put it on the schedule.</p>
-        <div className="grid">{suggestions.map((p) => <ReviewCard key={p.id} p={p} onRated={onRated} compact />)}</div>
+        {loading ? <Busy label="Picking problems…" />
+          : <div className="grid">{suggestions.map((p) => <ReviewCard key={p.id} p={p} onRated={onRated} compact />)}</div>}
         <button className="linkbtn" onClick={() => openProblem(null)}>Browse all problems →</button>
       </section>
     </div>
   );
 }
 
-function AllView({ problems, company, window, openProblem }) {
+function AllView({ problems, loading, company, window, openProblem }) {
   const [q, setQ] = useState(store.get("f.q", ""));
   const [topic, setTopic] = useState(store.get("f.topic", ""));
   const [diff, setDiff] = useState(store.get("f.diff", ""));
@@ -215,7 +217,7 @@ function AllView({ problems, company, window, openProblem }) {
         <select value={stat} onChange={(e) => setStat(e.target.value)} aria-label="Status">
           <option value="">Any status</option><option value="due">Due</option><option value="scheduled">Scheduled</option><option value="new">New</option>
         </select>
-        <span className="count-inline">{rows.length} problems</span>
+        <span className="count-inline">{loading ? "Loading…" : `${rows.length} problems`}</span>
       </div>
       <div className="frame">
         <table>
@@ -249,7 +251,8 @@ function AllView({ problems, company, window, openProblem }) {
             })}
           </tbody>
         </table>
-        {!rows.length && <p className="empty pad">No problems match these filters.</p>}
+        {loading ? <Busy label="Loading problems…" />
+          : !rows.length && <p className="empty pad">No problems match these filters.</p>}
       </div>
     </div>
   );
@@ -348,7 +351,7 @@ function ReminderSetting({ me, setMe }) {
   );
 }
 
-function UpcomingView({ problems }) {
+function UpcomingView({ problems, loading }) {
   const [me, setMe] = useState(null);
   const [confirmReset, setConfirmReset] = useState(false);
   useEffect(() => {
@@ -400,7 +403,9 @@ function UpcomingView({ problems }) {
         </div>
         <a className="btn" href={feed || "/api/calendar.ics"}>Download next 30 days (.ics)</a>
       </section>
-      {groups.length === 0 && <p className="empty">Nothing scheduled yet. Rate a problem on the Today tab to start.</p>}
+      {!me && <Busy small label="Loading your settings…" />}
+      {loading ? <Busy label="Loading your schedule…" />
+        : groups.length === 0 && <p className="empty">Nothing scheduled yet. Rate a problem on the Today tab to start.</p>}
       {groups.map(([day, list]) => (
         <section key={day}>
           <h3>{day} <span className="count">{list.length}</span></h3>
@@ -423,7 +428,7 @@ function UpcomingView({ problems }) {
 }
 
 function ProblemModal({ p, onClose, onRated, onReset }) {
-  const [hist, setHist] = useState([]);
+  const [hist, setHist] = useState(null); // null = still loading
   const [confirm, setConfirm] = useState(false);
   useEffect(() => { api.attempts(p.id).then(setHist).catch(() => setHist([])); }, [p.id, p.reps]);
   useEffect(() => {
@@ -444,7 +449,7 @@ function ProblemModal({ p, onClose, onRated, onReset }) {
             {p.calendar_link && <a className="gcal" href={p.calendar_link} target="_blank" rel="noopener">+ Google Calendar</a>}
           </div>
           <h3>History</h3>
-          {hist.length === 0 ? <p className="empty">No attempts yet.</p> : (
+          {hist === null ? <Busy small label="Loading history…" /> : hist.length === 0 ? <p className="empty">No attempts yet.</p> : (
             <ul className="hist">
               {hist.map((a) => (
                 <li key={a.id}>
@@ -580,12 +585,14 @@ export default function App({ auth = { enabled: false } }) {
   const [toast, setToast] = useState(null);
   const [openId, setOpenId] = useState(null);
   const [adding, setAdding] = useState(false);
+  const [loading, setLoading] = useState(true); // first load only; later refreshes keep the old data on screen
 
   const load = useCallback(async () => {
     try {
       const [ps, cs, st] = await Promise.all([api.problems(), api.companies(), api.stats()]);
       setProblems(ps); setCompanies(cs); setStats(st); setError("");
     } catch (e) { setError(`Can't reach the backend (${e.message}). Is it running on port 8000?`); }
+    finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
   // refresh when you come back to the tab, so a new day's due list shows up
@@ -673,9 +680,9 @@ export default function App({ auth = { enabled: false } }) {
       </nav>
 
       <main>
-        {tab === "today" && <TodayView problems={problems} company={company} window={window_} onRated={onRated} openProblem={openProblem} />}
-        {tab === "all" && <AllView problems={problems} company={company} window={window_} openProblem={openProblem} />}
-        {tab === "upcoming" && <UpcomingView problems={problems} />}
+        {tab === "today" && <TodayView problems={problems} loading={loading} company={company} window={window_} onRated={onRated} openProblem={openProblem} />}
+        {tab === "all" && <AllView problems={problems} loading={loading} company={company} window={window_} openProblem={openProblem} />}
+        {tab === "upcoming" && <UpcomingView problems={problems} loading={loading} />}
       </main>
 
       {adding && <AddProblemModal problems={problems} companies={companies} defaultCompany={company} defaultWindow={window_}

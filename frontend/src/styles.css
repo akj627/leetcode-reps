@@ -269,3 +269,15 @@ input:disabled { opacity: .55; }
 .feed time { flex: 0 0 72px; color: var(--muted); font: 12px var(--f-mono); cursor: help; }
 .feed .rtag { margin-left: 4px; }
 .mono { font-family: var(--f-mono); }
+
+/* ---------- busy spinner (Busy.jsx) ---------- */
+.busy { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 40px 16px; color: var(--muted);
+  font-size: 14px; animation: busy-in .2s .15s both; } /* waits 150ms so fast loads don't flash it */
+.busy.small { justify-content: flex-start; padding: 12px 0; font-size: 13px; }
+.spinner { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--accent);
+  animation: spin .8s linear infinite; flex: none; }
+.busy.small .spinner { width: 14px; height: 14px; border-width: 2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes busy-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: pulse 1.6s ease-in-out infinite; } }
+@keyframes pulse { 50% { opacity: .35; } }

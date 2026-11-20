@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api.js";
 import { logout } from "./auth.js";
 import ThemeSwitch from "./ThemeSwitch.jsx";
+import Busy from "./Busy.jsx";
 
 // /admin: everyone's sign-ins and practice. The server only answers for admin emails
 // (ADMIN_EMAILS, see backend/app/admin.py); anyone else gets "Not found", so this page
@@ -53,9 +54,12 @@ export default function Admin({ auth = { enabled: false } }) {
   const [sort, setSort] = useState({ k: "last_seen_at", dir: -1 });
   const [shown, setShown] = useState(20);
 
+  const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(async () => {
+    setRefreshing(true);
     try { setData(await api.adminOverview()); setError(""); }
     catch (e) { setError(e.message); }
+    finally { setRefreshing(false); }
   }, []);
   useEffect(() => { document.title = "Admin · LeetRepeat"; load(); }, [load]);
 
@@ -97,12 +101,12 @@ export default function Admin({ auth = { enabled: false } }) {
         <div className="scope">
           <ThemeSwitch />
           <a className="btn ghost addbtn" href="/">Back to the app</a>
-          <button className="btn ghost addbtn" onClick={load}>Refresh</button>
+          <button className="btn ghost addbtn" onClick={load} disabled={refreshing}>{refreshing ? "Refreshing…" : "Refresh"}</button>
           {auth.enabled && <button className="btn ghost addbtn" onClick={logout}>Sign out</button>}
         </div>
       </header>
 
-      {!data ? <p className="empty">Loading…</p> : <>
+      {!data ? <Busy label="Loading users and activity…" /> : <>
         <div className="stats">
           <div><b>{data.summary.users}</b><span>Users</span></div>
           <div><b>{data.summary.invited}</b><span>Invited, not yet in</span></div>
