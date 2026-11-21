@@ -335,12 +335,13 @@ function ReminderSetting({ me, setMe }) {
     pending: <>Almost there: AWS emailed <b>{me.email}</b> a "Subscription Confirmation". Click <b>Confirm subscription</b> in it
       (check spam). The link expires after 3 days; if it does, turn this off and on again.</>,
     on: <>One email a day at {fmtTime(me.reminder_time)} to <b>{me.email}</b> when something is due.</>,
+    unknown: <>You're subscribed, but AWS didn't answer when we checked whether you've confirmed. Reload in a minute.</>,
   }[me.reminders];
   return (
     <section className="calbox">
       <div>
         <h2>Email reminders <span className={`pill ${me.reminders === "on" ? "sched" : me.reminders === "pending" ? "due" : "new"}`}>
-          {me.reminders === "on" ? "On" : me.reminders === "pending" ? "Waiting for you to confirm" : "Off"}</span></h2>
+          {{ on: "On", pending: "Waiting for you to confirm", unknown: "Couldn't check" }[me.reminders] || "Off"}</span></h2>
         <p className="hint">{text}</p>
         {err && <p className="err">{err}</p>}
       </div>

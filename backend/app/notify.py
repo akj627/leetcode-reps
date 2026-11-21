@@ -34,14 +34,28 @@ def subscribe(email: str, user_id: str) -> str:
     )["SubscriptionArn"]
 
 
+GONE = {"NotFound", "InvalidParameter"}  # SNS's answers for a subscription that no longer exists
+
+
+def _code(e: Exception) -> str:
+    return getattr(e, "response", {}).get("Error", {}).get("Code", "")
+
+
 def status(arn: Optional[str]) -> str:
-    """off, pending (waiting for the confirm click) or on."""
+    """off, pending (waiting for the confirm click), on, or unknown (couldn't ask SNS).
+
+    Only "the subscription doesn't exist" means off, e.g. after clicking "unsubscribe" in
+    an email. Any other error (like AccessDenied) is logged and reported as unknown, so a
+    broken permission can't pass for "off" and make the app subscribe you again."""
     if not arn:
         return "off"
     try:
         attrs = _sns().get_subscription_attributes(SubscriptionArn=arn)["Attributes"]
-    except Exception:  # deleted, e.g. the user clicked "unsubscribe" in an email
-        return "off"
+    except Exception as e:
+        if _code(e) in GONE:
+            return "off"
+        print(f"reminders: couldn't read subscription status: {_code(e) or e!r}")  # -> CloudWatch Logs
+        return "unknown"
     return "pending" if attrs.get("PendingConfirmation") == "true" else "on"
 
 
@@ -50,8 +64,9 @@ def unsubscribe(arn: Optional[str]) -> None:
         return
     try:
         _sns().unsubscribe(SubscriptionArn=arn)
-    except Exception:
-        pass  # already gone, or still pending (SNS drops unconfirmed ones after 3 days)
+    except Exception as e:  # already gone, or still pending (SNS drops unconfirmed ones after 3 days)
+        if _code(e) not in GONE:
+            print(f"reminders: couldn't unsubscribe: {_code(e) or e!r}")
 
 
 def publish(user_id: str, subject: str, message: str) -> None:

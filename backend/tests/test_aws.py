@@ -247,3 +247,22 @@ def test_admin_page_lists_invited_people_who_never_signed_in(aws, monkeypatch):
     assert rows["newbie@example.com"]["status"] == "invited"
     assert rows["owner@example.com"]["status"] == "active" and rows["owner@example.com"]["invited_at"]
     assert data["summary"] == {**data["summary"], "users": 1, "invited": 1}
+
+
+def test_reminder_status_errors_are_not_reported_as_off(monkeypatch):
+    """An AWS error like AccessDenied must not look like "off" (that made the app show
+    "Turn on" for a subscription that existed). Only a missing subscription is off."""
+    from botocore.exceptions import ClientError
+    from app import notify
+
+    def failing(code):
+        class Sns:
+            def get_subscription_attributes(self, **kw):
+                raise ClientError({"Error": {"Code": code, "Message": "x"}}, "GetSubscriptionAttributes")
+        return Sns
+
+    monkeypatch.setattr(notify, "_sns", failing("AuthorizationError"))
+    assert notify.status("arn:aws:sns:us-east-1:1:t:abc") == "unknown"
+    monkeypatch.setattr(notify, "_sns", failing("NotFound"))
+    assert notify.status("arn:aws:sns:us-east-1:1:t:abc") == "off"
+    assert notify.status(None) == "off"

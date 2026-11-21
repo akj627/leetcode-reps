@@ -32,9 +32,12 @@ data "aws_iam_policy_document" "api" {
     actions   = ["sns:Subscribe"]
     resources = [aws_sns_topic.reminders.arn]
   }
-  statement { # a subscription's ARN is the topic's ARN plus ":<id>"
+  statement {
+    # AWS checks these against the topic, not the subscription (IAM's SNS reference lists
+    # resource type "topic"). Granting only "<topic>:*" made every status check fail with
+    # AccessDenied, so reminders always looked "off". Both are listed to be safe.
     actions   = ["sns:Unsubscribe", "sns:GetSubscriptionAttributes"]
-    resources = ["${aws_sns_topic.reminders.arn}:*"]
+    resources = [aws_sns_topic.reminders.arn, "${aws_sns_topic.reminders.arn}:*"]
   }
   statement { # admin page: who's been invited (read-only)
     actions   = ["cognito-idp:ListUsers"]
