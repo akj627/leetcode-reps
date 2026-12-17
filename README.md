@@ -1,10 +1,14 @@
 # LeetRepeat
 
+[![tests](https://github.com/akj627/leetcode-reps/actions/workflows/test.yml/badge.svg)](https://github.com/akj627/leetcode-reps/actions/workflows/test.yml)
+
 *Solve it. Forget it. LeetRepeat.*
 
 Spaced-repetition practice for company-tagged LeetCode lists. Solve a problem, rate it
 (Again / Hard / Good / Easy), and the app schedules when you redo it. Reminders come
 from Google Calendar events, a daily desktop notification, and the app's Today screen.
+
+![LeetRepeat Today screen: problems due for a redo, each with Again / Hard / Good / Easy ratings](docs/today-screen.png)
 
 - **Backend:** Python, FastAPI, SQLModel; SQLite on your Mac, DynamoDB on AWS
 - **Frontend:** React + Vite
